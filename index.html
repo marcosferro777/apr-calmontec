@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>APR — Avaliação Preliminar de Risco | Calmontec</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #0f4c3a;
+    --primary-light: #e6f4ef;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 calc(116px + env(safe-area-inset-bottom, 16px)) 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
+
+  .logo-banner {
+    background: #ffffff;
+    border-radius: 9px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .logo-banner img {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .company-meta {
+    color: #0f4c3a;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+
+  .company-meta .cnpj {
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .topbar p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.92;
+  }
+
+  .badge-count {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tip-banner {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 6px;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  .title-left {
+    display: flex;
+    align-items: center;
+  }
+
+  .counter-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 560px) {
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.14);
+  }
+
+  textarea {
+    min-height: 78px;
+    resize: vertical;
+  }
+
+  .alert-stop {
+    background: var(--danger-bg);
+    border: 1.5px solid #fca5a5;
+    color: var(--danger);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .stop-warning-live {
+    display: none;
+    background: #991b1b;
+    color: #fff;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .stop-warning-live.show {
+    display: block;
+  }
+
+  .mood-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .mood-choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .mood-choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mood-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+
+  .mood-box span.ico {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 2px;
+  }
+
+  .mood-choice input:checked + .mood-box {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .mood-choice.alert input:checked + .mood-box {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .yn-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+  }
+
+  .yn-question {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .yn-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .yn-choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .yn-choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .yn-choice span {
+    display: block;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .yn-choice span::before {
+    content: "[ ] ";
+  }
+
+  .yn-choice input:checked + span::before {
+    content: "[X] ";
+  }
+
+  .yn-choice.sim input:checked + span {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .yn-choice.nao input:checked + span {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .yn-choice.na input:checked + span {
+    background: #e2e8f0;
+    border-color: #475569;
+    color: #0f172a;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .filter-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .group-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 6px 9px;
+    border-radius: 6px;
+    margin: 12px 0 6px;
+  }
+
+  .group-label-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .na-group-btn {
+    border: 1.5px solid var(--primary);
+    background: #ffffff;
+    color: var(--primary);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .risk-group.is-na .group-label {
+    background: #e2e8f0;
+    border-left-color: #64748b;
+    color: #334155;
+  }
+
+  .risk-group.is-na .na-group-btn {
+    background: #475569;
+    border-color: #334155;
+    color: #ffffff;
+  }
+
+  .risk-group.is-na .check-list {
+    display: none !important;
+  }
+
+  .check-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  @media (min-width: 560px) {
+    .check-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .check-tile {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check-tile.hidden-filter {
+    display: none;
+  }
+
+  .check-tile input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .x-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-tile input[type="checkbox"]:checked + .x-mark {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .check-tile input[type="checkbox"]:checked + .x-mark::after {
+    content: "X";
+  }
+
+  .check-tile:has(input[type="checkbox"]:checked) {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+
+  .item-code {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--primary);
+    background: #e2e8f0;
+    border-radius: 5px;
+    padding: 2px 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .item-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .exec-row {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+  }
+
+  .exec-head {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 7px;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1.5px dashed var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sig-pad-wrap {
+    border: 1.5px dashed #94a3b8;
+    border-radius: 9px;
+    background: #fff;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  canvas.sig-canvas {
+    display: block;
+    width: 100%;
+    height: 92px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .sig-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .sig-clear {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    padding: 10px 12px calc(18px + env(safe-area-inset-bottom, 14px));
+    z-index: 40;
+    box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.12);
+  }
+
+  .bottom-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr auto;
+    gap: 8px;
+  }
+
+  .btn-main {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-pdf {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-wpp {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  .btn-reset {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 12px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 8px;
+  }
+
+
+  .photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .btn-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .btn-photo.camera {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .photo-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+    background: #e2e8f0;
+  }
+
+  .photo-card input[type="text"] {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+
+  .photo-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 5mm 6mm;
+    }
+
+    * {
+      line-height: 1.2 !important;
+    }
+
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 8.6px !important;
+    }
+
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .bottom-bar,
+    .tip-banner,
+    .search-row,
+    .sig-clear,
+    .remove-exec-btn,
+    .btn-secondary,
+    .hint,
+    .sig-actions {
+      display: none !important;
+    }
+
+    /* Cabeçalho na impressão */
+    .topbar {
+      background: #fff !important;
+      color: #000 !important;
+      border: 1px solid #0f4c3a !important;
+      border-radius: 4px !important;
+      padding: 4px 7px !important;
+      margin-bottom: 4px !important;
+      box-shadow: none !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+    }
+
+    .logo-banner {
+      flex-direction: row !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 7px !important;
+      background: transparent !important;
+    }
+
+    .logo-banner img {
+      max-width: 125px !important;
+      max-height: 28px !important;
+      width: auto !important;
+    }
+
+    .company-meta {
+      text-align: left !important;
+      font-size: 7.8px !important;
+    }
+
+    .company-meta .cnpj {
+      font-size: 7.4px !important;
+    }
+
+    .topbar-row {
+      flex-shrink: 0 !important;
+      gap: 6px !important;
+    }
+
+    .topbar h1 {
+      font-size: 10.5px !important;
+      color: #0f4c3a !important;
+    }
+
+    .topbar p {
+      display: none !important;
+    }
+
+    .badge-count {
+      color: #0f4c3a !important;
+      border-color: #0f4c3a !important;
+      padding: 2px 6px !important;
+      font-size: 7.8px !important;
+    }
+
+    /* Cards e títulos equilibrados */
+    .card {
+      break-inside: auto;
+      padding: 5px 7px !important;
+      margin-bottom: 4px !important;
+      border: 1px solid #64748b !important;
+      border-radius: 4px !important;
+    }
+
+    .card-title {
+      font-size: 9.4px !important;
+      margin: 0 0 4px !important;
+      padding-bottom: 2px !important;
+      border-bottom-width: 1px !important;
+    }
+
+    .step-num {
+      width: 15px !important;
+      height: 15px !important;
+      font-size: 8px !important;
+      margin-right: 5px !important;
+    }
+
+    .counter-pill {
+      padding: 1.5px 6px !important;
+      font-size: 7.5px !important;
+    }
+
+    /* Campos e inputs legíveis */
+    .grid-2 {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 4px 6px !important;
+    }
+
+    label.field-label {
+      font-size: 7px !important;
+      margin-bottom: 1.5px !important;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    textarea {
+      padding: 2.5px 5px !important;
+      font-size: 8.4px !important;
+      border: 1px solid #94a3b8 !important;
+      border-radius: 3px !important;
+      min-height: 18px !important;
+    }
+
+    textarea {
+      min-height: 26px !important;
+    }
+
+    /* Autoavaliação */
+    .mood-row {
+      gap: 5px !important;
+      margin-top: 3px !important;
+    }
+
+    .mood-box {
+      flex-direction: row !important;
+      min-height: 19px !important;
+      padding: 2px 5px !important;
+      font-size: 8px !important;
+      border-radius: 4px !important;
+      gap: 4px !important;
+    }
+
+    .mood-box span.ico {
+      font-size: 10px !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* Verificação prévia */
+    .alert-stop {
+      padding: 3px 6px !important;
+      font-size: 7.8px !important;
+      margin-bottom: 4px !important;
+      border-radius: 3px !important;
+    }
+
+    .yn-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 2.5px 5px !important;
+      margin-bottom: 2.5px !important;
+      border-radius: 3px !important;
+    }
+
+    .yn-question {
+      font-size: 8.2px !important;
+      margin-bottom: 0 !important;
+      flex: 1 !important;
+    }
+
+    .yn-options {
+      width: 145px !important;
+      flex-shrink: 0 !important;
+      gap: 3px !important;
+    }
+
+    .yn-choice span {
+      padding: 1.5px 3px !important;
+      font-size: 7.4px !important;
+      border-radius: 3px !important;
+      border-width: 1px !important;
+    }
+
+    /* Checklists em 3 colunas com leitura confortável */
+    .group-label {
+      break-after: avoid;
+      font-size: 7.8px !important;
+      padding: 2.5px 6px !important;
+      margin: 4px 0 2.5px !important;
+      border-left-width: 3px !important;
+      border-radius: 2px !important;
+    }
+
+    .na-group-btn {
+      font-size: 7px !important;
+      padding: 1px 5px !important;
+      border-radius: 3px !important;
+      border-width: 1px !important;
+    }
+
+    .risk-group.is-na .check-list {
+      display: none !important;
+    }
+
+    .check-list {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 2.5px !important;
+    }
+
+    .check-tile {
+      break-inside: avoid;
+      padding: 2px 4px !important;
+      gap: 4px !important;
+      border-width: 0.8px !important;
+      border-radius: 3px !important;
+    }
+
+    /* Na geração do PDF, exibe apenas os itens assinalados (risk, ctrl, epi, epc) */
+    .check-tile:not(:has(input[type="checkbox"]:checked)) {
+      display: none !important;
+    }
+
+    .check-tile.hidden-filter:has(input[type="checkbox"]:checked) {
+      display: flex !important;
+    }
+
+    .print-hide-empty {
+      display: none !important;
+    }
+
+    .check-list:not(:has(input[type="checkbox"]:checked)) {
+      display: none !important;
+    }
+
+    .group-label:has(+ .check-list:not(:has(input[type="checkbox"]:checked))) {
+      display: none !important;
+    }
+
+    .risk-group:not(:has(input[type="checkbox"]:checked)) {
+      display: none !important;
+    }
+
+    .x-mark {
+      width: 11px !important;
+      height: 11px !important;
+      font-size: 8px !important;
+      border-width: 1px !important;
+      border-radius: 2px !important;
+      margin-top: 0.5px !important;
+    }
+
+    .item-code {
+      font-size: 7.2px !important;
+      padding: 0.5px 3px !important;
+      margin-top: 0.5px !important;
+      border-radius: 2px !important;
+    }
+
+    .item-text {
+      font-size: 7.6px !important;
+      font-weight: 500 !important;
+    }
+
+    .photo-actions,
+    .photo-remove-btn,
+    #photoEmptyHint {
+      display: none !important;
+    }
+
+    .photo-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+      margin-top: 4px !important;
+    }
+
+    .photo-card {
+      break-inside: avoid;
+      padding: 4px !important;
+      border-radius: 4px !important;
+      background: #fff !important;
+    }
+
+    .photo-card img {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 240px !important;
+      object-fit: contain !important;
+      background: #fff !important;
+      border-radius: 2px !important;
+    }
+
+    /* Executantes e Assinatura */
+    .exec-row {
+      break-inside: avoid;
+      padding: 4px 6px !important;
+      margin-bottom: 4px !important;
+      border-radius: 4px !important;
+    }
+
+    .exec-row .grid-2 {
+      grid-template-columns: 1.4fr 1fr !important;
+    }
+
+    .exec-head {
+      font-size: 8px !important;
+      margin-bottom: 2.5px !important;
+    }
+
+    .sig-pad-wrap {
+      margin-top: 3px !important;
+      border-radius: 3px !important;
+      border-width: 1px !important;
+    }
+
+    canvas.sig-canvas {
+      width: auto !important;
+      max-width: 100% !important;
+      height: 72px !important;
+      margin: 0 auto !important;
+      display: block !important;
+    }
+
+    /* Seções finais em 2 colunas na impressão */
+    section.card:nth-last-of-type(1) .grid-2,
+    section.card:nth-last-of-type(2) .grid-2 {
+      grid-template-columns: 1.4fr 1fr !important;
+    }
+  }
+
+/* Medidas preventivas integradas a cada grupo de fontes geradoras,
+   mantendo a identidade visual original da APR CALMONTEC. */
+.control-subhead {
+  margin-top: 8px;
+  background: #e6f4ef;
+  color: #0f4c3a;
+  border-left: 3px solid #0f4c3a;
+  font-weight: 800;
+}
+.risk-group.is-na .control-subhead {
+  display: none !important;
+}
+@media print {
+  .control-subhead {
+    break-after: avoid !important;
+    margin-top: 3px !important;
+    padding: 2.5px 6px !important;
+    font-size: 7.8px !important;
+  }
+  .control-check-list {
+    margin-bottom: 3px !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="logo-banner">
+<img alt="Calmontec Montagens Hidrojato Locações" src="data:image/webp;base64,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"/>
+<div class="company-meta">
+<div>EMPRESA: CALMONTEC - MONTAGENS - HIDROJATEAMENTO - LOCAÇÕES</div>
+<div class="cnpj">CNPJ: 41.487.388/0001-84</div>
+</div>
+</div>
+<div class="topbar-row">
+<div>
+<h1>APR — Avaliação Preliminar de Risco</h1>
+<p>Marque [X] nos itens aplicáveis, preencha os campos e gere o PDF</p>
+</div>
+<span class="badge-count" id="totalBadge">0 marcados</span>
+</div>
+</header>
+<main class="container">
+<div class="tip-banner">
+<strong>Dica para celular:</strong> se estiver no visualizador rápido de arquivos, toque em <strong>Abrir com Chrome / Navegador</strong> para liberar assinatura na tela, botão <strong>Gerar PDF</strong> e compartilhamento direto no <strong>WhatsApp</strong>.
+  </div>
+<!-- 1. IDENTIFICAÇÃO -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">1</span>Identificação da Atividade</span>
+</h2>
+<div class="grid-2">
+<div>
+<label class="field-label" for="data">Data *</label>
+<input id="data" name="data" type="date"/>
+</div>
+<div>
+<label class="field-label" for="hora">Hora de Início</label>
+<input id="hora" name="hora" type="time"/>
+</div>
+<div>
+<label class="field-label" for="area">Área *</label>
+<input id="area" name="area" placeholder="Ex.: Área Industrial / Pátio / Oficina" type="text"/>
+</div>
+<div>
+<label class="field-label" for="local">Local / Frente de Serviço *</label>
+<input id="local" name="local" placeholder="Ex.: Frente 02 / Setor A / Plataforma 3" type="text"/>
+</div>
+<div>
+<label class="field-label" for="equipe">Equipe *</label>
+<input id="equipe" name="equipe" placeholder="Ex.: Equipe de Caldeiraria / Hidrojato" type="text"/>
+</div>
+<div>
+<label class="field-label" for="ordemServico">Ordem de Serviço (OS)</label>
+<input id="ordemServico" name="ordemServico" placeholder="Opcional (ex.: OS 12450)" type="text"/>
+</div>
+<div style="grid-column: 1 / -1;">
+<label class="field-label" for="tarefa">Tarefa / Atividade *</label>
+<input id="tarefa" name="tarefa" placeholder="Descreva a tarefa a ser realizada" type="text"/>
+</div>
+<div>
+<label class="field-label" for="superiorTarefa">Superior que passou a tarefa *</label>
+<input id="superiorTarefa" name="superiorTarefa" placeholder="Nome e cargo do supervisor / gestor solicitante" type="text"/>
+</div>
+<div>
+<label class="field-label" for="respEquipe">Responsável da Equipe / Liderança *</label>
+<input id="respEquipe" name="respEquipe" placeholder="Nome do encarregado ou líder na frente" type="text"/>
+</div>
+</div>
+<div style="margin-top: 12px;">
+<label class="field-label">Como estou hoje? (Autoavaliação física e emocional)</label>
+<div class="mood-row">
+<label class="mood-choice">
+<input checked="" name="mood" type="radio" value="Bem / Apto"/>
+<span class="mood-box"><span class="ico">😊</span>Bem / Apto</span>
+</label>
+<label class="mood-choice">
+<input name="mood" type="radio" value="Atenção / Cansado"/>
+<span class="mood-box"><span class="ico">😐</span>Atenção</span>
+</label>
+<label class="mood-choice alert">
+<input name="mood" type="radio" value="Indisposto / Alerta"/>
+<span class="mood-box"><span class="ico">☹️</span>Indisposto</span>
+</label>
+</div>
+</div>
+</section>
+<!-- 2. VERIFICAÇÃO PRÉVIA DE SEGURANÇA -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">2</span>Verificação Prévia de Segurança</span>
+</h2>
+<div class="alert-stop">
+      Regra de ouro: se qualquer item abaixo for marcado como NÃO, paralise a atividade imediatamente e acione a liderança.
+    </div>
+<div class="yn-item">
+<div class="yn-question">1. A área está segura para realizar a tarefa?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="areaSegura" name="yn_areaSegura" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="areaSegura" name="yn_areaSegura" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="areaSegura" name="yn_areaSegura" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">2. Os colaboradores foram orientados sobre a dinâmica da atividade e estão cientes dos perigos e riscos?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="orientados" name="yn_orientados" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="orientados" name="yn_orientados" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="orientados" name="yn_orientados" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">3. Comunicou a equipe ou pessoal próximo à atividade, principalmente quando a atividade não for compatível?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="comunicou" name="yn_comunicou" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="comunicou" name="yn_comunicou" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="comunicou" name="yn_comunicou" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">4. O equipamento/sistema está com energia perigosa bloqueada (LOTO)?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="energiaBloqueada" name="yn_energiaBloqueada" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="energiaBloqueada" name="yn_energiaBloqueada" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="energiaBloqueada" name="yn_energiaBloqueada" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">5. A habilitação/treinamento está em dia para esta tarefa?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="habilitacao" name="yn_habilitacao" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="habilitacao" name="yn_habilitacao" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="habilitacao" name="yn_habilitacao" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">6. Todos estão aptos para essa atividade e sabem fazer?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="apto" name="yn_apto" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="apto" name="yn_apto" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="apto" name="yn_apto" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="yn-item">
+<div class="yn-question">7. As ferramentas e equipamentos oferecem condições de segurança?</div>
+<div class="yn-options">
+<label class="yn-choice sim">
+<input data-yn="ferramentas" name="yn_ferramentas" type="radio" value="SIM"/>
+<span>SIM</span>
+</label>
+<label class="yn-choice nao">
+<input data-yn="ferramentas" name="yn_ferramentas" type="radio" value="NÃO"/>
+<span>NÃO</span>
+</label>
+<label class="yn-choice na">
+<input data-yn="ferramentas" name="yn_ferramentas" type="radio" value="N/A"/>
+<span>N/A</span>
+</label>
+</div>
+</div>
+<div class="stop-warning-live" id="stopBanner">
+      ATENÇÃO: Há item marcado como NÃO. Não inicie a atividade antes de corrigir o desvio e comunicar a liderança.
+    </div>
+</section>
+<!-- 3. FONTES GERADORAS / RISCOS -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">3</span>Fontes Geradoras, Riscos e Medidas Preventivas</span>
+<span class="counter-pill" id="riskCount">0 / 91 fontes</span>
+<span class="counter-pill" id="ctrlCount">0 / 28 controles</span></h2>
+<p class="hint">Marque [X] nas fontes geradoras compatíveis com a atividade e, logo abaixo, nas respectivas medidas preventivas implantadas. Se o grupo não se aplicar, selecione N/A para manter somente o título na impressão.</p>
+<div class="search-row">
+<input id="riskSearch" placeholder="Buscar risco por número ou palavra (ex.: hidrojato, altura, solda, 21)" type="text"/>
+<button class="filter-btn" id="riskOnlySelected" type="button">Só marcados</button>
+</div><div class="search-row">
+<input id="ctrlSearch" placeholder="Buscar medida preventiva (ex.: LOTO, rigging, PET, NR-35)" type="text"/>
+<button class="filter-btn" id="ctrlOnlySelected" type="button">Só marcados</button>
+</div>
+<div class="risk-group" id="riskGroup_1">
+<div class="group-label group-label-flex">
+<span>1. Trânsito, Máquinas e Movimentação (01 a 25)</span>
+<button class="na-group-btn" data-target-group="riskGroup_1" title="Marcar este grupo como Não Aplicável e minimizar" type="button">[ ] N/A</button>
+</div>
+<div class="check-list">
+<label class="check-tile risk-tile" data-search="01 aclive e declive acentuado 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Aclive e declive acentuado" name="risk" type="checkbox" value="01"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">01</span>
+<span class="item-text">Aclive e declive acentuado</span>
+</label>
+<label class="check-tile risk-tile" data-search="02 má visibilidade 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Má visibilidade" name="risk" type="checkbox" value="02"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">02</span>
+<span class="item-text">Má visibilidade</span>
+</label>
+<label class="check-tile risk-tile" data-search="03 colisão de veículo/equipamentos 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Colisão de veículo/equipamentos" name="risk" type="checkbox" value="03"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">03</span>
+<span class="item-text">Colisão de veículo/equipamentos</span>
+</label>
+<label class="check-tile risk-tile" data-search="04 atropelamento 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Atropelamento" name="risk" type="checkbox" value="04"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">04</span>
+<span class="item-text">Atropelamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="05 tombamento de equipamento 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Tombamento de equipamento" name="risk" type="checkbox" value="05"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">05</span>
+<span class="item-text">Tombamento de equipamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="06 transporte inseguro de pessoas 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Transporte inseguro de pessoas" name="risk" type="checkbox" value="06"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">06</span>
+<span class="item-text">Transporte inseguro de pessoas</span>
+</label>
+<label class="check-tile risk-tile" data-search="07 deslocamento de equipamentos 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Deslocamento de equipamentos" name="risk" type="checkbox" value="07"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">07</span>
+<span class="item-text">Deslocamento de equipamentos</span>
+</label>
+<label class="check-tile risk-tile" data-search="08 desprendimento de equipamentos 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Desprendimento de equipamentos" name="risk" type="checkbox" value="08"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">08</span>
+<span class="item-text">Desprendimento de equipamentos</span>
+</label>
+<label class="check-tile risk-tile" data-search="09 transporte de material perigoso 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Transporte de material perigoso" name="risk" type="checkbox" value="09"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">09</span>
+<span class="item-text">Transporte de material perigoso</span>
+</label>
+<label class="check-tile risk-tile" data-search="10 risco para terceiros 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Risco para terceiros" name="risk" type="checkbox" value="10"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">10</span>
+<span class="item-text">Risco para terceiros</span>
+</label>
+<label class="check-tile risk-tile" data-search="11 ferramenta inadequada 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Ferramenta inadequada" name="risk" type="checkbox" value="11"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">11</span>
+<span class="item-text">Ferramenta inadequada</span>
+</label>
+<label class="check-tile risk-tile" data-search="12 bater contra objetos/estruturas 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Bater contra objetos/estruturas" name="risk" type="checkbox" value="12"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">12</span>
+<span class="item-text">Bater contra objetos/estruturas</span>
+</label>
+<label class="check-tile risk-tile" data-search="13 transporte manual de peso 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Transporte manual de peso" name="risk" type="checkbox" value="13"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">13</span>
+<span class="item-text">Transporte manual de peso</span>
+</label>
+<label class="check-tile risk-tile" data-search="14 aprisionamento de membros do corpo 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Aprisionamento de membros do corpo" name="risk" type="checkbox" value="14"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">14</span>
+<span class="item-text">Aprisionamento de membros do corpo</span>
+</label>
+<label class="check-tile risk-tile" data-search="15 projeção de materiais/partículas 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Projeção de materiais/partículas" name="risk" type="checkbox" value="15"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">15</span>
+<span class="item-text">Projeção de materiais/partículas</span>
+</label>
+<label class="check-tile risk-tile" data-search="16 contato com material perfurocortante 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Contato com material perfurocortante" name="risk" type="checkbox" value="16"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">16</span>
+<span class="item-text">Contato com material perfurocortante</span>
+</label>
+<label class="check-tile risk-tile" data-search="17 contato com partes móveis/rotativas 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Contato com partes móveis/rotativas" name="risk" type="checkbox" value="17"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">17</span>
+<span class="item-text">Contato com partes móveis/rotativas</span>
+</label>
+<label class="check-tile risk-tile" data-search="18 falha ou ausência de freios, direção, buzina ou alarme sonoro de ré 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Falha ou ausência de freios, direção, buzina ou alarme sonoro de ré" name="risk" type="checkbox" value="18"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">18</span>
+<span class="item-text">Falha ou ausência de freios, direção, buzina ou alarme sonoro de ré</span>
+</label>
+<label class="check-tile risk-tile" data-search="19 ponto cego na operação de empilhadeira, guindauto (munck), guindaste ou pemt 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Ponto cego na operação de empilhadeira, guindauto (Munck), guindaste ou PEMT" name="risk" type="checkbox" value="19"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">19</span>
+<span class="item-text">Ponto cego na operação de empilhadeira, guindauto (Munck), guindaste ou PEMT</span>
+</label>
+<label class="check-tile risk-tile" data-search="20 patolamento inadequado ou solo sem capacidade de suporte / afundamento 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Patolamento inadequado ou solo sem capacidade de suporte / afundamento" name="risk" type="checkbox" value="20"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">20</span>
+<span class="item-text">Patolamento inadequado ou solo sem capacidade de suporte / afundamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="21 esmagamento ou prensamento entre peças, estruturas ou veículos em manobra 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Esmagamento ou prensamento entre peças, estruturas ou veículos em manobra" name="risk" type="checkbox" value="21"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">21</span>
+<span class="item-text">Esmagamento ou prensamento entre peças, estruturas ou veículos em manobra</span>
+</label>
+<label class="check-tile risk-tile" data-search="22 aproximação de máquinas e lanças de redes elétricas energizadas 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Aproximação de máquinas e lanças de redes elétricas energizadas" name="risk" type="checkbox" value="22"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">22</span>
+<span class="item-text">Aproximação de máquinas e lanças de redes elétricas energizadas</span>
+</label>
+<label class="check-tile risk-tile" data-search="23 excesso de velocidade ou tráfego em via compartilhada com pedestres 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Excesso de velocidade ou tráfego em via compartilhada com pedestres" name="risk" type="checkbox" value="23"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">23</span>
+<span class="item-text">Excesso de velocidade ou tráfego em via compartilhada com pedestres</span>
+</label>
+<label class="check-tile risk-tile" data-search="24 arraste ou deslocamento descontrolado de carga durante tração/movimentação 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Arraste ou deslocamento descontrolado de carga durante tração/movimentação" name="risk" type="checkbox" value="24"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">24</span>
+<span class="item-text">Arraste ou deslocamento descontrolado de carga durante tração/movimentação</span>
+</label>
+<label class="check-tile risk-tile" data-search="25 projeção ou chicoteamento de cabos de aço, correntes ou cintas sob tensão 1. trânsito, máquinas e movimentação (01 a 25)">
+<input data-label="Projeção ou chicoteamento de cabos de aço, correntes ou cintas sob tensão" name="risk" type="checkbox" value="25"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">25</span>
+<span class="item-text">Projeção ou chicoteamento de cabos de aço, correntes ou cintas sob tensão</span>
+</label>
+</div>
+<div class="group-label control-subhead">MEDIDAS PREVENTIVAS — TRÂNSITO, MÁQUINAS E MOVIMENTAÇÃO</div><div class="check-list control-check-list"><label class="check-tile ctrl-tile" data-search="mc01 inspeção visual prévia da área, interferências e atividades vizinhas incompatíveis (nr-01) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Inspeção visual prévia da área, interferências e atividades vizinhas incompatíveis (NR-01)" name="ctrl" type="checkbox" value="MC01"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC01</span>
+<span class="item-text">Inspeção visual prévia da área, interferências e atividades vizinhas incompatíveis (NR-01)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc02 dds e orientação da equipe sobre sequência da tarefa, perigos, riscos e direito de recusa (nr-01) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="DDS e orientação da equipe sobre sequência da tarefa, perigos, riscos e direito de recusa (NR-01)" name="ctrl" type="checkbox" value="MC02"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC02</span>
+<span class="item-text">DDS e orientação da equipe sobre sequência da tarefa, perigos, riscos e direito de recusa (NR-01)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc04 checklist pré-uso de veículos/máquinas (freios, direção, faróis, buzina, alarme de ré e giroflex — nr-11 / nr-12) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Checklist pré-uso de veículos/máquinas (freios, direção, faróis, buzina, alarme de ré e giroflex — NR-11 / NR-12)" name="ctrl" type="checkbox" value="MC04"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC04</span>
+<span class="item-text">Checklist pré-uso de veículos/máquinas (freios, direção, faróis, buzina, alarme de ré e giroflex — NR-11 / NR-12)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc05 sinaleiro/observador dedicado, limite de velocidade e separação entre vias de pedestres e máquinas (nr-11) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Sinaleiro/observador dedicado, limite de velocidade e separação entre vias de pedestres e máquinas (NR-11)" name="ctrl" type="checkbox" value="MC05"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC05</span>
+<span class="item-text">Sinaleiro/observador dedicado, limite de velocidade e separação entre vias de pedestres e máquinas (NR-11)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc06 proteções fixas/móveis íntegras em partes rotativas e proibição de ferramentas improvisadas (nr-12) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Proteções fixas/móveis íntegras em partes rotativas e proibição de ferramentas improvisadas (NR-12)" name="ctrl" type="checkbox" value="MC06"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC06</span>
+<span class="item-text">Proteções fixas/móveis íntegras em partes rotativas e proibição de ferramentas improvisadas (NR-12)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc08 organização e limpeza (5s), desobstrução de rotas de fuga e verificação de animais peçonhentos controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Organização e limpeza (5S), desobstrução de rotas de fuga e verificação de animais peçonhentos" name="ctrl" type="checkbox" value="MC08"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC08</span>
+<span class="item-text">Organização e limpeza (5S), desobstrução de rotas de fuga e verificação de animais peçonhentos</span>
+</label></div></div>
+<div class="risk-group" id="riskGroup_2">
+<div class="group-label group-label-flex">
+<span>2. Mobilização e Desmobilização — Caldeiraria, Içamento e Hidrojateamento (26 a 40)</span>
+<button class="na-group-btn" data-target-group="riskGroup_2" title="Marcar este grupo como Não Aplicável e minimizar" type="button">[ ] N/A</button>
+</div>
+<div class="check-list">
+<label class="check-tile risk-tile" data-search="26 mobilização/desmobilização de peças pesadas de caldeiraria (chapas, tubos, flanges, spools) com tombamento ou prensamento 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Mobilização/desmobilização de peças pesadas de caldeiraria (chapas, tubos, flanges, spools) com tombamento ou prensamento" name="risk" type="checkbox" value="26"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">26</span>
+<span class="item-text">Mobilização/desmobilização de peças pesadas de caldeiraria (chapas, tubos, flanges, spools) com tombamento ou prensamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="27 bordas vivas, rebarbas metálicas e cantos cortantes no manuseio e transporte de caldeiraria 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Bordas vivas, rebarbas metálicas e cantos cortantes no manuseio e transporte de caldeiraria" name="risk" type="checkbox" value="27"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">27</span>
+<span class="item-text">Bordas vivas, rebarbas metálicas e cantos cortantes no manuseio e transporte de caldeiraria</span>
+</label>
+<label class="check-tile risk-tile" data-search="28 apoio instável em cavaletes, dormentes ou berços na montagem e desmontagem de caldeiraria 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Apoio instável em cavaletes, dormentes ou berços na montagem e desmontagem de caldeiraria" name="risk" type="checkbox" value="28"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">28</span>
+<span class="item-text">Apoio instável em cavaletes, dormentes ou berços na montagem e desmontagem de caldeiraria</span>
+</label>
+<label class="check-tile risk-tile" data-search="29 movimentação de cilindros de gases industriais sem capacete de proteção ou sem amarração vertical 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Movimentação de cilindros de gases industriais sem capacete de proteção ou sem amarração vertical" name="risk" type="checkbox" value="29"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">29</span>
+<span class="item-text">Movimentação de cilindros de gases industriais sem capacete de proteção ou sem amarração vertical</span>
+</label>
+<label class="check-tile risk-tile" data-search="30 engate/amarração incorreta (centro de gravidade deslocado) na mobilização de cargas para içamento 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Engate/amarração incorreta (centro de gravidade deslocado) na mobilização de cargas para içamento" name="risk" type="checkbox" value="30"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">30</span>
+<span class="item-text">Engate/amarração incorreta (centro de gravidade deslocado) na mobilização de cargas para içamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="31 uso de acessórios de içamento (manilhas, cintas, cabos, ganchos) avariados ou sem identificação de carga (cmt) 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Uso de acessórios de içamento (manilhas, cintas, cabos, ganchos) avariados ou sem identificação de carga (CMT)" name="risk" type="checkbox" value="31"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">31</span>
+<span class="item-text">Uso de acessórios de içamento (manilhas, cintas, cabos, ganchos) avariados ou sem identificação de carga (CMT)</span>
+</label>
+<label class="check-tile risk-tile" data-search="32 queda de materiais ou acessórios soltos durante subida, descida ou desmontagem do içamento 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Queda de materiais ou acessórios soltos durante subida, descida ou desmontagem do içamento" name="risk" type="checkbox" value="32"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">32</span>
+<span class="item-text">Queda de materiais ou acessórios soltos durante subida, descida ou desmontagem do içamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="33 deslocamento, posicionamento e nivelamento da bomba/unidade de hidrojateamento em terreno irregular 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Deslocamento, posicionamento e nivelamento da bomba/unidade de hidrojateamento em terreno irregular" name="risk" type="checkbox" value="33"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">33</span>
+<span class="item-text">Deslocamento, posicionamento e nivelamento da bomba/unidade de hidrojateamento em terreno irregular</span>
+</label>
+<label class="check-tile risk-tile" data-search="34 montagem e desmontagem de mangueiras de alta/ultra-alta pressão com roscas ou engates danificados 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Montagem e desmontagem de mangueiras de alta/ultra-alta pressão com roscas ou engates danificados" name="risk" type="checkbox" value="34"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">34</span>
+<span class="item-text">Montagem e desmontagem de mangueiras de alta/ultra-alta pressão com roscas ou engates danificados</span>
+</label>
+<label class="check-tile risk-tile" data-search="35 chicoteamento de mangueira de hidrojato por ausência de trava/malha de retenção (whipcheck) 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Chicoteamento de mangueira de hidrojato por ausência de trava/malha de retenção (whipcheck)" name="risk" type="checkbox" value="35"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">35</span>
+<span class="item-text">Chicoteamento de mangueira de hidrojato por ausência de trava/malha de retenção (whipcheck)</span>
+</label>
+<label class="check-tile risk-tile" data-search="36 despressurização incompleta do sistema antes de desconectar lanças, bicos ou mangueiras de hidrojato 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Despressurização incompleta do sistema antes de desconectar lanças, bicos ou mangueiras de hidrojato" name="risk" type="checkbox" value="36"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">36</span>
+<span class="item-text">Despressurização incompleta do sistema antes de desconectar lanças, bicos ou mangueiras de hidrojato</span>
+</label>
+<label class="check-tile risk-tile" data-search="37 injeção ou corte por jato d'água de alta/ultra-alta pressão em mobilização, teste ou purga 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Injeção ou corte por jato d'água de alta/ultra-alta pressão em mobilização, teste ou purga" name="risk" type="checkbox" value="37"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">37</span>
+<span class="item-text">Injeção ou corte por jato d'água de alta/ultra-alta pressão em mobilização, teste ou purga</span>
+</label>
+<label class="check-tile risk-tile" data-search="38 acionamento acidental do gatilho/pedal de hidrojato por falha ou ausência de trava de segurança 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Acionamento acidental do gatilho/pedal de hidrojato por falha ou ausência de trava de segurança" name="risk" type="checkbox" value="38"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">38</span>
+<span class="item-text">Acionamento acidental do gatilho/pedal de hidrojato por falha ou ausência de trava de segurança</span>
+</label>
+<label class="check-tile risk-tile" data-search="39 projeção de incrustações, resíduos, água contaminada e névoa na limpeza e recolhimento do hidrojato 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Projeção de incrustações, resíduos, água contaminada e névoa na limpeza e recolhimento do hidrojato" name="risk" type="checkbox" value="39"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">39</span>
+<span class="item-text">Projeção de incrustações, resíduos, água contaminada e névoa na limpeza e recolhimento do hidrojato</span>
+</label>
+<label class="check-tile risk-tile" data-search="40 vazamento de combustível, óleo hidráulico ou efluentes na desmobilização e lavagem dos equipamentos 2. mobilização e desmobilização — caldeiraria, içamento e hidrojateamento (26 a 40)">
+<input data-label="Vazamento de combustível, óleo hidráulico ou efluentes na desmobilização e lavagem dos equipamentos" name="risk" type="checkbox" value="40"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">40</span>
+<span class="item-text">Vazamento de combustível, óleo hidráulico ou efluentes na desmobilização e lavagem dos equipamentos</span>
+</label>
+</div>
+<div class="group-label control-subhead">MEDIDAS PREVENTIVAS — CALDEIRARIA, MOBILIZAÇÃO E HIDROJATEAMENTO</div><div class="check-list control-check-list"><label class="check-tile ctrl-tile" data-search="mc09 apoio estável de peças de caldeiraria em cavaletes/berços nivelados e proteção de cantos vivos controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Apoio estável de peças de caldeiraria em cavaletes/berços nivelados e proteção de cantos vivos" name="ctrl" type="checkbox" value="MC09"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC09</span>
+<span class="item-text">Apoio estável de peças de caldeiraria em cavaletes/berços nivelados e proteção de cantos vivos</span>
+</label><label class="check-tile ctrl-tile" data-search="mc10 transporte e armazenamento de cilindros de gases em carrinho/gaiola, na vertical, amarrados e com capacete controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Transporte e armazenamento de cilindros de gases em carrinho/gaiola, na vertical, amarrados e com capacete" name="ctrl" type="checkbox" value="MC10"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC10</span>
+<span class="item-text">Transporte e armazenamento de cilindros de gases em carrinho/gaiola, na vertical, amarrados e com capacete</span>
+</label><label class="check-tile ctrl-tile" data-search="mc14 inspeção de mangueiras, conexões e bicos de hidrojateamento compatíveis com a pressão máxima de trabalho controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Inspeção de mangueiras, conexões e bicos de hidrojateamento compatíveis com a pressão máxima de trabalho" name="ctrl" type="checkbox" value="MC14"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC14</span>
+<span class="item-text">Inspeção de mangueiras, conexões e bicos de hidrojateamento compatíveis com a pressão máxima de trabalho</span>
+</label><label class="check-tile ctrl-tile" data-search="mc15 instalação de malhas/travas de retenção anti-chicoteamento (whipcheck) em todas as emendas de hidrojato controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Instalação de malhas/travas de retenção anti-chicoteamento (whipcheck) em todas as emendas de hidrojato" name="ctrl" type="checkbox" value="MC15"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC15</span>
+<span class="item-text">Instalação de malhas/travas de retenção anti-chicoteamento (whipcheck) em todas as emendas de hidrojato</span>
+</label><label class="check-tile ctrl-tile" data-search="mc16 trava mecânica funcional no gatilho/pedal, despressurização total e purga antes de desmontar conexões controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Trava mecânica funcional no gatilho/pedal, despressurização total e purga antes de desmontar conexões" name="ctrl" type="checkbox" value="MC16"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC16</span>
+<span class="item-text">Trava mecânica funcional no gatilho/pedal, despressurização total e purga antes de desmontar conexões</span>
+</label><label class="check-tile ctrl-tile" data-search="mc17 contenção de vazamentos (bacia/kit ambiental) e descarte adequado de efluentes na desmobilização controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Contenção de vazamentos (bacia/kit ambiental) e descarte adequado de efluentes na desmobilização" name="ctrl" type="checkbox" value="MC17"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC17</span>
+<span class="item-text">Contenção de vazamentos (bacia/kit ambiental) e descarte adequado de efluentes na desmobilização</span>
+</label></div></div>
+<div class="risk-group" id="riskGroup_3">
+<div class="group-label group-label-flex">
+<span>3. Trabalho em Altura, Espaço Confinado e Trabalho a Quente (41 a 55)</span>
+<button class="na-group-btn" data-target-group="riskGroup_3" title="Marcar este grupo como Não Aplicável e minimizar" type="button">[ ] N/A</button>
+</div>
+<div class="check-list">
+<label class="check-tile risk-tile" data-search="41 queda de pessoas com diferença de nível acima de 2,0 m (nr-35) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Queda de pessoas com diferença de nível acima de 2,0 m (NR-35)" name="risk" type="checkbox" value="41"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">41</span>
+<span class="item-text">Queda de pessoas com diferença de nível acima de 2,0 m (NR-35)</span>
+</label>
+<label class="check-tile risk-tile" data-search="42 ponto de ancoragem inadequado, sem inspeção ou sem resistência normativa (nr-35 / nbr 16325) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Ponto de ancoragem inadequado, sem inspeção ou sem resistência normativa (NR-35 / NBR 16325)" name="risk" type="checkbox" value="42"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">42</span>
+<span class="item-text">Ponto de ancoragem inadequado, sem inspeção ou sem resistência normativa (NR-35 / NBR 16325)</span>
+</label>
+<label class="check-tile risk-tile" data-search="43 montagem/uso de andaime ou plataforma (pemt) incompleto, sem guarda-corpo ou sem liberação (nr-18 / nr-35) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Montagem/uso de andaime ou plataforma (PEMT) incompleto, sem guarda-corpo ou sem liberação (NR-18 / NR-35)" name="risk" type="checkbox" value="43"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">43</span>
+<span class="item-text">Montagem/uso de andaime ou plataforma (PEMT) incompleto, sem guarda-corpo ou sem liberação (NR-18 / NR-35)</span>
+</label>
+<label class="check-tile risk-tile" data-search="44 queda de ferramentas, peças ou materiais de níveis superiores durante trabalho em altura 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Queda de ferramentas, peças ou materiais de níveis superiores durante trabalho em altura" name="risk" type="checkbox" value="44"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">44</span>
+<span class="item-text">Queda de ferramentas, peças ou materiais de níveis superiores durante trabalho em altura</span>
+</label>
+<label class="check-tile risk-tile" data-search="45 suspensão inerte após retenção de queda (síndrome da suspensão inerte — nr-35) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Suspensão inerte após retenção de queda (síndrome da suspensão inerte — NR-35)" name="risk" type="checkbox" value="45"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">45</span>
+<span class="item-text">Suspensão inerte após retenção de queda (síndrome da suspensão inerte — NR-35)</span>
+</label>
+<label class="check-tile risk-tile" data-search="46 atmosfera deficiente ou enriquecida de oxigênio (o₂ fora de 19,5% a 23% — nr-33) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Atmosfera deficiente ou enriquecida de oxigênio (O₂ fora de 19,5% a 23% — NR-33)" name="risk" type="checkbox" value="46"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">46</span>
+<span class="item-text">Atmosfera deficiente ou enriquecida de oxigênio (O₂ fora de 19,5% a 23% — NR-33)</span>
+</label>
+<label class="check-tile risk-tile" data-search="47 atmosfera tóxica ou presença de gases/vapores nocivos (h₂s, co, solventes — nr-33) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Atmosfera tóxica ou presença de gases/vapores nocivos (H₂S, CO, solventes — NR-33)" name="risk" type="checkbox" value="47"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">47</span>
+<span class="item-text">Atmosfera tóxica ou presença de gases/vapores nocivos (H₂S, CO, solventes — NR-33)</span>
+</label>
+<label class="check-tile risk-tile" data-search="48 atmosfera inflamável ou explosiva em espaço confinado (lie acima do limite seguro — nr-33) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Atmosfera inflamável ou explosiva em espaço confinado (LIE acima do limite seguro — NR-33)" name="risk" type="checkbox" value="48"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">48</span>
+<span class="item-text">Atmosfera inflamável ou explosiva em espaço confinado (LIE acima do limite seguro — NR-33)</span>
+</label>
+<label class="check-tile risk-tile" data-search="49 engolfamento, soterramento, inundação ou aprisionamento em espaço confinado (nr-33 / nbr 16577) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Engolfamento, soterramento, inundação ou aprisionamento em espaço confinado (NR-33 / NBR 16577)" name="risk" type="checkbox" value="49"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">49</span>
+<span class="item-text">Engolfamento, soterramento, inundação ou aprisionamento em espaço confinado (NR-33 / NBR 16577)</span>
+</label>
+<label class="check-tile risk-tile" data-search="50 dificuldade de acesso, comunicação ou resgate em espaço confinado sem vigia e pet (nr-33) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Dificuldade de acesso, comunicação ou resgate em espaço confinado sem vigia e PET (NR-33)" name="risk" type="checkbox" value="50"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">50</span>
+<span class="item-text">Dificuldade de acesso, comunicação ou resgate em espaço confinado sem vigia e PET (NR-33)</span>
+</label>
+<label class="check-tile risk-tile" data-search="51 projeção de fagulhas, respingos de solda e partículas incandescentes no trabalho a quente (nr-34 / nr-18) 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Projeção de fagulhas, respingos de solda e partículas incandescentes no trabalho a quente (NR-34 / NR-18)" name="risk" type="checkbox" value="51"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">51</span>
+<span class="item-text">Projeção de fagulhas, respingos de solda e partículas incandescentes no trabalho a quente (NR-34 / NR-18)</span>
+</label>
+<label class="check-tile risk-tile" data-search="52 incêndio ou explosão por proximidade de combustíveis/inflamáveis no trabalho a quente 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Incêndio ou explosão por proximidade de combustíveis/inflamáveis no trabalho a quente" name="risk" type="checkbox" value="52"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">52</span>
+<span class="item-text">Incêndio ou explosão por proximidade de combustíveis/inflamáveis no trabalho a quente</span>
+</label>
+<label class="check-tile risk-tile" data-search="53 fumos metálicos, gases de solda/corte e deficiência de exaustão localizada 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Fumos metálicos, gases de solda/corte e deficiência de exaustão localizada" name="risk" type="checkbox" value="53"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">53</span>
+<span class="item-text">Fumos metálicos, gases de solda/corte e deficiência de exaustão localizada</span>
+</label>
+<label class="check-tile risk-tile" data-search="54 radiação não ionizante (arco elétrico / chama oxiacetilênica) e queimadura por superfície quente 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Radiação não ionizante (arco elétrico / chama oxiacetilênica) e queimadura por superfície quente" name="risk" type="checkbox" value="54"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">54</span>
+<span class="item-text">Radiação não ionizante (arco elétrico / chama oxiacetilênica) e queimadura por superfície quente</span>
+</label>
+<label class="check-tile risk-tile" data-search="55 retrocesso de chama em maçarico ou vazamento em mangueiras/reguladores de gases 3. trabalho em altura, espaço confinado e trabalho a quente (41 a 55)">
+<input data-label="Retrocesso de chama em maçarico ou vazamento em mangueiras/reguladores de gases" name="risk" type="checkbox" value="55"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">55</span>
+<span class="item-text">Retrocesso de chama em maçarico ou vazamento em mangueiras/reguladores de gases</span>
+</label>
+</div>
+<div class="group-label control-subhead">MEDIDAS PREVENTIVAS — ALTURA, ESPAÇO CONFINADO E TRABALHO A QUENTE</div><div class="check-list control-check-list"><label class="check-tile ctrl-tile" data-search="mc18 análise de risco e permissão de trabalho (pt) emitidas para trabalho em altura acima de 2,0 m (nr-35) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Análise de Risco e Permissão de Trabalho (PT) emitidas para trabalho em altura acima de 2,0 m (NR-35)" name="ctrl" type="checkbox" value="MC18"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC18</span>
+<span class="item-text">Análise de Risco e Permissão de Trabalho (PT) emitidas para trabalho em altura acima de 2,0 m (NR-35)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc19 ancoragem verificada/certificada, cálculo de zona livre de queda (zlq) e plano de resgate para suspensão inerte (nr-35 / nbr 16325) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Ancoragem verificada/certificada, cálculo de zona livre de queda (ZLQ) e plano de resgate para suspensão inerte (NR-35 / NBR 16325)" name="ctrl" type="checkbox" value="MC19"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC19</span>
+<span class="item-text">Ancoragem verificada/certificada, cálculo de zona livre de queda (ZLQ) e plano de resgate para suspensão inerte (NR-35 / NBR 16325)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc20 andaime ou pemt inspecionado, liberado, travado e ferramentas amarradas contra queda (nr-18 / nr-35) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Andaime ou PEMT inspecionado, liberado, travado e ferramentas amarradas contra queda (NR-18 / NR-35)" name="ctrl" type="checkbox" value="MC20"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC20</span>
+<span class="item-text">Andaime ou PEMT inspecionado, liberado, travado e ferramentas amarradas contra queda (NR-18 / NR-35)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc21 emissão de pet, vigia permanente na entrada, comunicação contínua e equipe de resgate pronta (nr-33 / nbr 16577) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Emissão de PET, vigia permanente na entrada, comunicação contínua e equipe de resgate pronta (NR-33 / NBR 16577)" name="ctrl" type="checkbox" value="MC21"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC21</span>
+<span class="item-text">Emissão de PET, vigia permanente na entrada, comunicação contínua e equipe de resgate pronta (NR-33 / NBR 16577)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc22 monitoramento atmosférico inicial e contínuo (o₂, lie, co, h₂s) com detector calibrado e ventilação/exaustão (nr-33) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Monitoramento atmosférico inicial e contínuo (O₂, LIE, CO, H₂S) com detector calibrado e ventilação/exaustão (NR-33)" name="ctrl" type="checkbox" value="MC22"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC22</span>
+<span class="item-text">Monitoramento atmosférico inicial e contínuo (O₂, LIE, CO, H₂S) com detector calibrado e ventilação/exaustão (NR-33)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc23 isolamento físico (raqueteamento/flange cego) e purga de linhas antes da entrada em espaço confinado (nr-33) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Isolamento físico (raqueteamento/flange cego) e purga de linhas antes da entrada em espaço confinado (NR-33)" name="ctrl" type="checkbox" value="MC23"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC23</span>
+<span class="item-text">Isolamento físico (raqueteamento/flange cego) e purga de linhas antes da entrada em espaço confinado (NR-33)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc24 remoção ou proteção de materiais combustíveis/inflamáveis e observador de fogo durante e após trabalho a quente (nr-34 / nr-18) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Remoção ou proteção de materiais combustíveis/inflamáveis e observador de fogo durante e após trabalho a quente (NR-34 / NR-18)" name="ctrl" type="checkbox" value="MC24"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC24</span>
+<span class="item-text">Remoção ou proteção de materiais combustíveis/inflamáveis e observador de fogo durante e após trabalho a quente (NR-34 / NR-18)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc25 válvulas corta-chama nas saídas dos reguladores e nos maçaricos, além de teste de estanqueidade (nr-18 / nr-34) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Válvulas corta-chama nas saídas dos reguladores e nos maçaricos, além de teste de estanqueidade (NR-18 / NR-34)" name="ctrl" type="checkbox" value="MC25"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC25</span>
+<span class="item-text">Válvulas corta-chama nas saídas dos reguladores e nos maçaricos, além de teste de estanqueidade (NR-18 / NR-34)</span>
+</label></div></div>
+<div class="risk-group" id="riskGroup_4">
+<div class="group-label group-label-flex">
+<span>4. Cargas, Pressão, Eletricidade e Incêndio Geral (56 a 72B)</span>
+<button class="na-group-btn" data-target-group="riskGroup_4" title="Marcar este grupo como Não Aplicável e minimizar" type="button">[ ] N/A</button>
+</div>
+<div class="check-list">
+<label class="check-tile risk-tile" data-search="56 carga suspensa menor que 5 toneladas 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Carga suspensa menor que 5 toneladas" name="risk" type="checkbox" value="56"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">56</span>
+<span class="item-text">Carga suspensa menor que 5 toneladas</span>
+</label>
+<label class="check-tile risk-tile" data-search="57 ausência de trava de segurança 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Ausência de trava de segurança" name="risk" type="checkbox" value="57"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">57</span>
+<span class="item-text">Ausência de trava de segurança</span>
+</label>
+<label class="check-tile risk-tile" data-search="58 rompimento cabo/cinta/corrente 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Rompimento cabo/cinta/corrente" name="risk" type="checkbox" value="58"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">58</span>
+<span class="item-text">Rompimento cabo/cinta/corrente</span>
+</label>
+<label class="check-tile risk-tile" data-search="59 queda de objeto/pessoas 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Queda de objeto/pessoas" name="risk" type="checkbox" value="59"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">59</span>
+<span class="item-text">Queda de objeto/pessoas</span>
+</label>
+<label class="check-tile risk-tile" data-search="60 falta de isolamento 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Falta de isolamento" name="risk" type="checkbox" value="60"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">60</span>
+<span class="item-text">Falta de isolamento</span>
+</label>
+<label class="check-tile risk-tile" data-search="61 tubulação sob pressão 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Tubulação sob pressão" name="risk" type="checkbox" value="61"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">61</span>
+<span class="item-text">Tubulação sob pressão</span>
+</label>
+<label class="check-tile risk-tile" data-search="62 cilindros e vasos de pressão 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Cilindros e vasos de pressão" name="risk" type="checkbox" value="62"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">62</span>
+<span class="item-text">Cilindros e vasos de pressão</span>
+</label>
+<label class="check-tile risk-tile" data-search="63 perda de pressão hidráulica 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Perda de pressão hidráulica" name="risk" type="checkbox" value="63"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">63</span>
+<span class="item-text">Perda de pressão hidráulica</span>
+</label>
+<label class="check-tile risk-tile" data-search="64 desprendimento de mangueira hidráulica 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Desprendimento de mangueira hidráulica" name="risk" type="checkbox" value="64"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">64</span>
+<span class="item-text">Desprendimento de mangueira hidráulica</span>
+</label>
+<label class="check-tile risk-tile" data-search="65 falhas no sistema mecânico/pneumático 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Falhas no sistema mecânico/pneumático" name="risk" type="checkbox" value="65"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">65</span>
+<span class="item-text">Falhas no sistema mecânico/pneumático</span>
+</label>
+<label class="check-tile risk-tile" data-search="66 eletricidade de baixa tensão 4. cargas, pressão, eletricidade e incêndio geral (56 a 72b)">
+<input data-label="Eletricidade de Baixa Tensão" name="risk" type="checkbox" value="66"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">66</span>
+<span class="item-text">Eletricidade de Baixa Tensão</span>
+</label>
+<label class="check-tile risk-tile" data-search="67 instalação elétrica inadequada 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Instalação elétrica inadequada" name="risk" type="checkbox" value="67"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">67</span>
+<span class="item-text">Instalação elétrica inadequada</span>
+</label>
+<label class="check-tile risk-tile" data-search="68 tomada elétrica fora do padrão 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Tomada elétrica fora do padrão" name="risk" type="checkbox" value="68"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">68</span>
+<span class="item-text">Tomada elétrica fora do padrão</span>
+</label>
+<label class="check-tile risk-tile" data-search="69 contato com circuito elétrico energizado 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Contato com circuito elétrico energizado" name="risk" type="checkbox" value="69"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">69</span>
+<span class="item-text">Contato com circuito elétrico energizado</span>
+</label>
+<label class="check-tile risk-tile" data-search="70 princípio de incêndio 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Princípio de incêndio" name="risk" type="checkbox" value="70"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">70</span>
+<span class="item-text">Princípio de incêndio</span>
+</label>
+<label class="check-tile risk-tile" data-search="71 material explosivo 4. cargas, pressão, eletricidade e incêndio geral (56 a 72)">
+<input data-label="Material explosivo" name="risk" type="checkbox" value="71"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">71</span>
+<span class="item-text">Material explosivo</span>
+</label>
+<label class="check-tile risk-tile" data-search="72 superficie superaquecida superfície superaquecida 4. cargas, pressão, eletricidade e incêndio geral (56 a 72b)">
+<input data-label="Superficie Superaquecida" name="risk" type="checkbox" value="72"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">72</span>
+<span class="item-text">Superficie Superaquecida</span>
+</label>
+<label class="check-tile risk-tile" data-search="72a carga suspensa acima de 5 toneladas / içamento crítico 4. cargas, pressão, eletricidade e incêndio geral">
+<input data-label="Carga suspensa acima de 5 toneladas / içamento crítico" name="risk" type="checkbox" value="72A"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">72A</span>
+<span class="item-text">Carga suspensa acima de 5 toneladas / içamento crítico</span>
+</label>
+<label class="check-tile risk-tile" data-search="72b atividades com talhas de içamento (manual, elétrica ou pneumática) / tirfor 4. cargas, pressão, eletricidade e incêndio geral">
+<input data-label="Atividades com talhas de içamento (manual, elétrica ou pneumática) / tirfor" name="risk" type="checkbox" value="72B"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">72B</span>
+<span class="item-text">Atividades com talhas de içamento (manual, elétrica ou pneumática) / tirfor</span>
+</label>
+</div>
+<div class="group-label control-subhead">MEDIDAS PREVENTIVAS — CARGAS, PRESSÃO, ELETRICIDADE E INCÊNDIO</div><div class="check-list control-check-list"><label class="check-tile ctrl-tile" data-search="mc03 bloqueio, etiquetagem e teste de energia zero (loto) em fontes elétricas, hidráulicas, pneumáticas e mecânicas (nr-10 / nr-12) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Bloqueio, etiquetagem e teste de energia zero (LOTO) em fontes elétricas, hidráulicas, pneumáticas e mecânicas (NR-10 / NR-12)" name="ctrl" type="checkbox" value="MC03"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC03</span>
+<span class="item-text">Bloqueio, etiquetagem e teste de energia zero (LOTO) em fontes elétricas, hidráulicas, pneumáticas e mecânicas (NR-10 / NR-12)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc07 instalações elétricas aterradas, cabos protegidos contra abrasão/umidade e dispositivo dr (nr-10 / nbr 5410) controles gerais, loto, trânsito e máquinas (nr-01, nr-10, nr-11, nr-12)">
+<input data-label="Instalações elétricas aterradas, cabos protegidos contra abrasão/umidade e dispositivo DR (NR-10 / NBR 5410)" name="ctrl" type="checkbox" value="MC07"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC07</span>
+<span class="item-text">Instalações elétricas aterradas, cabos protegidos contra abrasão/umidade e dispositivo DR (NR-10 / NBR 5410)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc11 plano de rigging / avaliação de carga, centro de gravidade e patolamento em solo firme e nivelado (nr-11) controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Plano de rigging / avaliação de carga, centro de gravidade e patolamento em solo firme e nivelado (NR-11)" name="ctrl" type="checkbox" value="MC11"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC11</span>
+<span class="item-text">Plano de rigging / avaliação de carga, centro de gravidade e patolamento em solo firme e nivelado (NR-11)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc12 inspeção prévia de cabos de aço, cintas, manilhas e ganchos com trava e cmt legível (nbr 15637 / nbr 13541 / nbr 13545) controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Inspeção prévia de cabos de aço, cintas, manilhas e ganchos com trava e CMT legível (NBR 15637 / NBR 13541 / NBR 13545)" name="ctrl" type="checkbox" value="MC12"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC12</span>
+<span class="item-text">Inspeção prévia de cabos de aço, cintas, manilhas e ganchos com trava e CMT legível (NBR 15637 / NBR 13541 / NBR 13545)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc13 uso obrigatório de cabo-guia (proibido guiar carga suspensa com as mãos) e área isolada sob o raio de giro controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Uso obrigatório de cabo-guia (proibido guiar carga suspensa com as mãos) e área isolada sob o raio de giro" name="ctrl" type="checkbox" value="MC13"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC13</span>
+<span class="item-text">Uso obrigatório de cabo-guia (proibido guiar carga suspensa com as mãos) e área isolada sob o raio de giro</span>
+</label><label class="check-tile ctrl-tile" data-search="mc13a içamento acima de 5 toneladas / crítico: plano de rigging assinado por profissional habilitado, plano de içamento, apr específica e pt emitida (nr-11 / nr-18) controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Içamento acima de 5 toneladas / crítico: Plano de Rigging assinado por profissional habilitado, Plano de Içamento, APR específica e PT emitida (NR-11 / NR-18)" name="ctrl" type="checkbox" value="MC13A"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC13A</span>
+<span class="item-text">Içamento acima de 5 toneladas / crítico: Plano de Rigging assinado por profissional habilitado, Plano de Içamento, APR específica e PT emitida (NR-11 / NR-18)</span>
+</label><label class="check-tile ctrl-tile" data-search="mc13b operação com talhas de içamento (manual, elétrica ou pneumática): inspeção prévia de corrente/cabo, freio de carga, trava do gancho, estrutura de fixação compatível e proibição de sobrecarga (nr-11 / nr-12 / nbr 16324) controles para mobilização/desmobilização — caldeiraria, içamento e hidrojato (nr-11, nr-12, nr-13)">
+<input data-label="Operação com talhas de içamento (manual, elétrica ou pneumática): inspeção prévia de corrente/cabo, freio de carga, trava do gancho, estrutura de fixação compatível e proibição de sobrecarga (NR-11 / NR-12 / NBR 16324)" name="ctrl" type="checkbox" value="MC13B"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC13B</span>
+<span class="item-text">Operação com talhas de içamento (manual, elétrica ou pneumática): inspeção prévia de corrente/cabo, freio de carga, trava do gancho, estrutura de fixação compatível e proibição de sobrecarga (NR-11 / NR-12 / NBR 16324)</span>
+</label></div></div>
+<div class="risk-group" id="riskGroup_5">
+<div class="group-label group-label-flex">
+<span>5. Ambiente, Químicos, Biológicos e Outros (73 a 89)</span>
+<button class="na-group-btn" data-target-group="riskGroup_5" title="Marcar este grupo como Não Aplicável e minimizar" type="button">[ ] N/A</button>
+</div>
+<div class="check-list">
+<label class="check-tile risk-tile" data-search="73 piso irregular/escorregadio 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Piso irregular/escorregadio" name="risk" type="checkbox" value="73"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">73</span>
+<span class="item-text">Piso irregular/escorregadio</span>
+</label>
+<label class="check-tile risk-tile" data-search="74 calor ambiente 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Calor ambiente" name="risk" type="checkbox" value="74"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">74</span>
+<span class="item-text">Calor ambiente</span>
+</label>
+<label class="check-tile risk-tile" data-search="75 umidade 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Umidade" name="risk" type="checkbox" value="75"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">75</span>
+<span class="item-text">Umidade</span>
+</label>
+<label class="check-tile risk-tile" data-search="76 vibração 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Vibração" name="risk" type="checkbox" value="76"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">76</span>
+<span class="item-text">Vibração</span>
+</label>
+<label class="check-tile risk-tile" data-search="77 radiação não ionizante ambiental/solar 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Radiação não ionizante ambiental/solar" name="risk" type="checkbox" value="77"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">77</span>
+<span class="item-text">Radiação não ionizante ambiental/solar</span>
+</label>
+<label class="check-tile risk-tile" data-search="78 gases/fuligens/vapores/névoas 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Gases/fuligens/vapores/névoas" name="risk" type="checkbox" value="78"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">78</span>
+<span class="item-text">Gases/fuligens/vapores/névoas</span>
+</label>
+<label class="check-tile risk-tile" data-search="79 substância química perigosa 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Substância química perigosa" name="risk" type="checkbox" value="79"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">79</span>
+<span class="item-text">Substância química perigosa</span>
+</label>
+<label class="check-tile risk-tile" data-search="80 ventilação deficiente 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Ventilação deficiente" name="risk" type="checkbox" value="80"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">80</span>
+<span class="item-text">Ventilação deficiente</span>
+</label>
+<label class="check-tile risk-tile" data-search="81 espaço apertado para o trabalho 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Espaço apertado para o trabalho" name="risk" type="checkbox" value="81"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">81</span>
+<span class="item-text">Espaço apertado para o trabalho</span>
+</label>
+<label class="check-tile risk-tile" data-search="82 iluminação deficiente 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Iluminação deficiente" name="risk" type="checkbox" value="82"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">82</span>
+<span class="item-text">Iluminação deficiente</span>
+</label>
+<label class="check-tile risk-tile" data-search="83 ruído no ambiente 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Ruído no ambiente" name="risk" type="checkbox" value="83"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">83</span>
+<span class="item-text">Ruído no ambiente</span>
+</label>
+<label class="check-tile risk-tile" data-search="84 material fora de uso no local 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Material fora de uso no local" name="risk" type="checkbox" value="84"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">84</span>
+<span class="item-text">Material fora de uso no local</span>
+</label>
+<label class="check-tile risk-tile" data-search="85 inundação 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Inundação" name="risk" type="checkbox" value="85"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">85</span>
+<span class="item-text">Inundação</span>
+</label>
+<label class="check-tile risk-tile" data-search="86 ataque de abelhas/marimbondos 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Ataque de abelhas/marimbondos" name="risk" type="checkbox" value="86"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">86</span>
+<span class="item-text">Ataque de abelhas/marimbondos</span>
+</label>
+<label class="check-tile risk-tile" data-search="87 animais peçonhentos 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Animais peçonhentos" name="risk" type="checkbox" value="87"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">87</span>
+<span class="item-text">Animais peçonhentos</span>
+</label>
+<label class="check-tile risk-tile" data-search="88 outros (especificar abaixo) 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Outros (especificar abaixo)" name="risk" type="checkbox" value="88"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">88</span>
+<span class="item-text">Outros (especificar abaixo)</span>
+</label>
+<label class="check-tile risk-tile" data-search="89 outros (especificar abaixo) 5. ambiente, químicos, biológicos e outros (73 a 89)">
+<input data-label="Outros (especificar abaixo)" name="risk" type="checkbox" value="89"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">89</span>
+<span class="item-text">Outros (especificar abaixo)</span>
+</label>
+</div>
+<div class="group-label control-subhead">MEDIDAS PREVENTIVAS — CONDIÇÕES AMBIENTAIS E EXPOSIÇÕES</div><div class="check-list control-check-list"><label class="check-tile ctrl-tile" data-search="mc26 pausas para hidratação/sombra em calor excessivo e disponibilidade de água potável (nr-15 / nr-24) controles para altura, espaço confinado e trabalho a quente (nr-18, nr-33, nr-34, nr-35)">
+<input data-label="Pausas para hidratação/sombra em calor excessivo e disponibilidade de água potável (NR-15 / NR-24)" name="ctrl" type="checkbox" value="MC26"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">MC26</span>
+<span class="item-text">Pausas para hidratação/sombra em calor excessivo e disponibilidade de água potável (NR-15 / NR-24)</span>
+</label></div></div>
+<div style="margin-top: 10px;">
+<label class="field-label" for="outrosRiscos">Especificar itens 88 / 89 (Outros riscos) ou observações</label>
+<input id="outrosRiscos" name="outrosRiscos" placeholder="Descreva outros riscos identificados na frente de trabalho" type="text"/>
+</div>
+</section>
+<!-- 4. MEDIDAS DE CONTROLE (NRs E NBRs) -->
+
+<!-- 5. EPI NECESSÁRIOS (NR-06) -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">5</span>EPI Necessários por Risco de Exposição (NR-06)</span>
+<span class="counter-pill" id="epiCount">0 / 32</span>
+</h2>
+<p class="hint">Marque [X] em todos os EPIs obrigatórios com CA válido conforme o risco de exposição da tarefa.</p>
+<div class="search-row">
+<input id="epiSearch" placeholder="Buscar EPI (ex.: capacete, raspa, PFF2, hidrojato, cinto)" type="text"/>
+<button class="filter-btn" id="epiOnlySelected" type="button">Só marcados</button>
+</div>
+<div class="group-label">EPI — Proteção de Cabeça, Olhos, Face e Auditiva (NR-06)</div>
+<div class="check-list">
+<label class="check-tile epi-tile" data-search="01 capacete de segurança aba frontal / total (classe a ou b — nbr 8221) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Capacete de segurança aba frontal / total (Classe A ou B — NBR 8221)" name="epi" type="checkbox" value="01"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">01</span>
+<span class="item-text">Capacete de segurança aba frontal / total (Classe A ou B — NBR 8221)</span>
+</label>
+<label class="check-tile epi-tile" data-search="02 jugular para capacete (obrigatória em altura e áreas com vento) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Jugular para capacete (obrigatória em altura e áreas com vento)" name="epi" type="checkbox" value="02"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">02</span>
+<span class="item-text">Jugular para capacete (obrigatória em altura e áreas com vento)</span>
+</label>
+<label class="check-tile epi-tile" data-search="03 óculos de segurança ampla visão ou incolor/cinza (ansi z87.1) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Óculos de segurança ampla visão ou incolor/cinza (ANSI Z87.1)" name="epi" type="checkbox" value="03"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">03</span>
+<span class="item-text">Óculos de segurança ampla visão ou incolor/cinza (ANSI Z87.1)</span>
+</label>
+<label class="check-tile epi-tile" data-search="04 protetor facial incolor em policarbonato (esmerilhamento, químico e hidrojato) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Protetor facial incolor em policarbonato (esmerilhamento, químico e hidrojato)" name="epi" type="checkbox" value="04"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">04</span>
+<span class="item-text">Protetor facial incolor em policarbonato (esmerilhamento, químico e hidrojato)</span>
+</label>
+<label class="check-tile epi-tile" data-search="05 máscara de solda com filtro de escurecimento adequado (nr-06 / nr-34) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Máscara de solda com filtro de escurecimento adequado (NR-06 / NR-34)" name="epi" type="checkbox" value="05"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">05</span>
+<span class="item-text">Máscara de solda com filtro de escurecimento adequado (NR-06 / NR-34)</span>
+</label>
+<label class="check-tile epi-tile" data-search="06 protetor auditivo tipo plugue (inserção) ou concha (nr-06 / nr-15) epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Protetor auditivo tipo plugue (inserção) ou concha (NR-06 / NR-15)" name="epi" type="checkbox" value="06"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">06</span>
+<span class="item-text">Protetor auditivo tipo plugue (inserção) ou concha (NR-06 / NR-15)</span>
+</label>
+<label class="check-tile epi-tile" data-search="07 dupla proteção auditiva (plugue + concha) para hidrojateamento / alto ruído epi — proteção de cabeça, olhos, face e auditiva (nr-06)">
+<input data-label="Dupla proteção auditiva (plugue + concha) para hidrojateamento / alto ruído" name="epi" type="checkbox" value="07"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">07</span>
+<span class="item-text">Dupla proteção auditiva (plugue + concha) para hidrojateamento / alto ruído</span>
+</label>
+</div>
+<div class="group-label">EPI — Proteção Respiratória (NR-06 / PPR)</div>
+<div class="check-list">
+<label class="check-tile epi-tile" data-search="08 respirador semifacial pff2 (poeiras, névoas e fumos metálicos) epi — proteção respiratória (nr-06 / ppr)">
+<input data-label="Respirador semifacial PFF2 (poeiras, névoas e fumos metálicos)" name="epi" type="checkbox" value="08"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">08</span>
+<span class="item-text">Respirador semifacial PFF2 (poeiras, névoas e fumos metálicos)</span>
+</label>
+<label class="check-tile epi-tile" data-search="09 respirador semifacial ou facial inteira com filtro para vapores orgânicos / gases ácidos epi — proteção respiratória (nr-06 / ppr)">
+<input data-label="Respirador semifacial ou facial inteira com filtro para vapores orgânicos / gases ácidos" name="epi" type="checkbox" value="09"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">09</span>
+<span class="item-text">Respirador semifacial ou facial inteira com filtro para vapores orgânicos / gases ácidos</span>
+</label>
+<label class="check-tile epi-tile" data-search="10 equipamento autônomo de proteção respiratória (epr) ou linha de ar mandado (nr-33) epi — proteção respiratória (nr-06 / ppr)">
+<input data-label="Equipamento autônomo de proteção respiratória (EPR) ou linha de ar mandado (NR-33)" name="epi" type="checkbox" value="10"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">10</span>
+<span class="item-text">Equipamento autônomo de proteção respiratória (EPR) ou linha de ar mandado (NR-33)</span>
+</label>
+</div>
+<div class="group-label">EPI — Proteção de Mãos e Braços (NR-06)</div>
+<div class="check-list">
+<label class="check-tile epi-tile" data-search="11 luva de raspa ou vaqueta (caldeiraria, solda, cabos e movimentação manual) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva de raspa ou vaqueta (caldeiraria, solda, cabos e movimentação manual)" name="epi" type="checkbox" value="11"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">11</span>
+<span class="item-text">Luva de raspa ou vaqueta (caldeiraria, solda, cabos e movimentação manual)</span>
+</label>
+<label class="check-tile epi-tile" data-search="12 luva anti-impacto (mobilização, içamento, flangeamento e ferramentas) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva anti-impacto (mobilização, içamento, flangeamento e ferramentas)" name="epi" type="checkbox" value="12"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">12</span>
+<span class="item-text">Luva anti-impacto (mobilização, içamento, flangeamento e ferramentas)</span>
+</label>
+<label class="check-tile epi-tile" data-search="13 luva resistente a corte nível adequado (chapas, rebarbas e perfurocortantes) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva resistente a corte nível adequado (chapas, rebarbas e perfurocortantes)" name="epi" type="checkbox" value="13"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">13</span>
+<span class="item-text">Luva resistente a corte nível adequado (chapas, rebarbas e perfurocortantes)</span>
+</label>
+<label class="check-tile epi-tile" data-search="14 luva multitato (montagem fina e inspeção) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva multitato (montagem fina e inspeção)" name="epi" type="checkbox" value="14"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">14</span>
+<span class="item-text">Luva multitato (montagem fina e inspeção)</span>
+</label>
+<label class="check-tile epi-tile" data-search="15 luva impermeável nitrílica / pvc / neoprene (químicos, óleos e efluentes) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva impermeável nitrílica / PVC / neoprene (químicos, óleos e efluentes)" name="epi" type="checkbox" value="15"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">15</span>
+<span class="item-text">Luva impermeável nitrílica / PVC / neoprene (químicos, óleos e efluentes)</span>
+</label>
+<label class="check-tile epi-tile" data-search="16 luva isolante de borracha classe compatível com luva de cobertura (nr-10) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva isolante de borracha classe compatível com luva de cobertura (NR-10)" name="epi" type="checkbox" value="16"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">16</span>
+<span class="item-text">Luva isolante de borracha classe compatível com luva de cobertura (NR-10)</span>
+</label>
+<label class="check-tile epi-tile" data-search="17 luva térmica / resistente a calor (superfícies quentes e caldeiraria a quente) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Luva térmica / resistente a calor (superfícies quentes e caldeiraria a quente)" name="epi" type="checkbox" value="17"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">17</span>
+<span class="item-text">Luva térmica / resistente a calor (superfícies quentes e caldeiraria a quente)</span>
+</label>
+<label class="check-tile epi-tile" data-search="18 creme protetor para a pele grupo adequado (nr-06) epi — proteção de mãos e braços (nr-06)">
+<input data-label="Creme protetor para a pele grupo adequado (NR-06)" name="epi" type="checkbox" value="18"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">18</span>
+<span class="item-text">Creme protetor para a pele grupo adequado (NR-06)</span>
+</label>
+</div>
+<div class="group-label">EPI — Tronco, Membros Inferiores, Pés e Alta Pressão (NR-06)</div>
+<div class="check-list">
+<label class="check-tile epi-tile" data-search="19 uniforme com faixa refletiva/ vestimenta antichama fr (risco térmico / arco elétrico) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Uniforme com faixa refletiva/ vestimenta antichama FR (risco térmico / arco elétrico)" name="epi" type="checkbox" value="19"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">19</span>
+<span class="item-text">Uniforme com faixa refletiva/ vestimenta antichama FR (risco térmico / arco elétrico)</span>
+</label>
+<label class="check-tile epi-tile" data-search="20 avental, blusão e mangote de raspa (solda, corte e caldeiraria) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Avental, blusão e mangote de raspa (solda, corte e caldeiraria)" name="epi" type="checkbox" value="20"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">20</span>
+<span class="item-text">Avental, blusão e mangote de raspa (solda, corte e caldeiraria)</span>
+</label>
+<label class="check-tile epi-tile" data-search="21 conjunto impermeável / capa de chuva (umidade e lavagem) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Conjunto impermeável / capa de chuva (umidade e lavagem)" name="epi" type="checkbox" value="21"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">21</span>
+<span class="item-text">Conjunto impermeável / capa de chuva (umidade e lavagem)</span>
+</label>
+<label class="check-tile epi-tile" data-search="22 vestimenta reforçada resistente a jato d'água de alta/ultra-alta pressão (hidrojato) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Vestimenta reforçada resistente a jato d'água de alta/ultra-alta pressão (hidrojato)" name="epi" type="checkbox" value="22"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">22</span>
+<span class="item-text">Vestimenta reforçada resistente a jato d'água de alta/ultra-alta pressão (hidrojato)</span>
+</label>
+<label class="check-tile epi-tile" data-search="23 perneira de raspa ou sintética (solda, caldeiraria e áreas com risco de peçonhentos) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Perneira de raspa ou sintética (solda, caldeiraria e áreas com risco de peçonhentos)" name="epi" type="checkbox" value="23"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">23</span>
+<span class="item-text">Perneira de raspa ou sintética (solda, caldeiraria e áreas com risco de peçonhentos)</span>
+</label>
+<label class="check-tile epi-tile" data-search="24 botina/sapato de segurança com biqueira de aço ou composite (nbr iso 20345) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Botina/sapato de segurança com biqueira de aço ou composite (NBR ISO 20345)" name="epi" type="checkbox" value="24"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">24</span>
+<span class="item-text">Botina/sapato de segurança com biqueira de aço ou composite (NBR ISO 20345)</span>
+</label>
+<label class="check-tile epi-tile" data-search="25 bota de pvc impermeável com biqueira e palmilha antiperfuração epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Bota de PVC impermeável com biqueira e palmilha antiperfuração" name="epi" type="checkbox" value="25"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">25</span>
+<span class="item-text">Bota de PVC impermeável com biqueira e palmilha antiperfuração</span>
+</label>
+<label class="check-tile epi-tile" data-search="26 proteção de metatarso / polaina de segurança para hidrojateamento epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Proteção de metatarso / polaina de segurança para hidrojateamento" name="epi" type="checkbox" value="26"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">26</span>
+<span class="item-text">Proteção de metatarso / polaina de segurança para hidrojateamento</span>
+</label>
+<label class="check-tile epi-tile" data-search="27 colete refletivo de alta visibilidade (trânsito, máquinas e içamento — nbr 15292) epi — tronco, membros inferiores, pés e alta pressão (nr-06)">
+<input data-label="Colete refletivo de alta visibilidade (trânsito, máquinas e içamento — NBR 15292)" name="epi" type="checkbox" value="27"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">27</span>
+<span class="item-text">Colete refletivo de alta visibilidade (trânsito, máquinas e içamento — NBR 15292)</span>
+</label>
+</div>
+<div class="group-label">EPI — Trabalho em Altura e Resgate (NR-06 / NR-35)</div>
+<div class="check-list">
+<label class="check-tile epi-tile" data-search="28 cinturão de segurança tipo paraquedista (nbr 15836) epi — trabalho em altura e resgate (nr-06 / nr-35)">
+<input data-label="Cinturão de segurança tipo paraquedista (NBR 15836)" name="epi" type="checkbox" value="28"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">28</span>
+<span class="item-text">Cinturão de segurança tipo paraquedista (NBR 15836)</span>
+</label>
+<label class="check-tile epi-tile" data-search="29 talabarte duplo em y com absorvedor de energia (nbr 14629 / nbr 15834) epi — trabalho em altura e resgate (nr-06 / nr-35)">
+<input data-label="Talabarte duplo em Y com absorvedor de energia (NBR 14629 / NBR 15834)" name="epi" type="checkbox" value="29"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">29</span>
+<span class="item-text">Talabarte duplo em Y com absorvedor de energia (NBR 14629 / NBR 15834)</span>
+</label>
+<label class="check-tile epi-tile" data-search="30 trava-quedas deslizante para cabo/corda ou retrátil (nbr 14626 / nbr 14628) epi — trabalho em altura e resgate (nr-06 / nr-35)">
+<input data-label="Trava-quedas deslizante para cabo/corda ou retrátil (NBR 14626 / NBR 14628)" name="epi" type="checkbox" value="30"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">30</span>
+<span class="item-text">Trava-quedas deslizante para cabo/corda ou retrátil (NBR 14626 / NBR 14628)</span>
+</label>
+<label class="check-tile epi-tile" data-search="31 fita de estribo / alça anti-trauma (prevenção de suspensão inerte — nr-35) epi — trabalho em altura e resgate (nr-06 / nr-35)">
+<input data-label="Fita de estribo / alça anti-trauma (prevenção de suspensão inerte — NR-35)" name="epi" type="checkbox" value="31"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">31</span>
+<span class="item-text">Fita de estribo / alça anti-trauma (prevenção de suspensão inerte — NR-35)</span>
+</label>
+<label class="check-tile epi-tile" data-search="32 outro epi (especificar abaixo) epi — trabalho em altura e resgate (nr-06 / nr-35)">
+<input data-label="Outro EPI (especificar abaixo)" name="epi" type="checkbox" value="32"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">32</span>
+<span class="item-text">Outro EPI (especificar abaixo)</span>
+</label>
+</div>
+<div style="margin-top: 10px;">
+<label class="field-label" for="outrosEpi">Especificar item 32 (Outro EPI) ou CA específico</label>
+<input id="outrosEpi" name="outrosEpi" placeholder="Informe outro EPI necessário" type="text"/>
+</div>
+</section>
+<!-- 6. EPC NECESSÁRIOS -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">6</span>EPC Necessários (Proteção Coletiva)</span>
+<span class="counter-pill" id="epcCount">0 / 17</span>
+</h2>
+<p class="hint">Marque [X] em todos os equipamentos e sistemas de proteção coletiva instalados para controlar as fontes geradoras.</p>
+<div class="search-row">
+<input id="epcSearch" placeholder="Buscar EPC (ex.: isolamento, detector, biombo, LOTO)" type="text"/>
+<button class="filter-btn" id="epcOnlySelected" type="button">Só marcados</button>
+</div>
+<div class="group-label">EPC — Equipamentos de Proteção Coletiva e Sistemas de Segurança</div>
+<div class="check-list">
+<label class="check-tile epc-tile" data-search="e01 isolamento e sinalização de área (cones, barreiras rígidas, pedestais, fita zebrada e placas) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Isolamento e sinalização de área (cones, barreiras rígidas, pedestais, fita zebrada e placas)" name="epc" type="checkbox" value="E01"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E01</span>
+<span class="item-text">Isolamento e sinalização de área (cones, barreiras rígidas, pedestais, fita zebrada e placas)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e02 biombo / cortina de proteção contra radiação e fagulhas de solda/esmerilhamento epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Biombo / cortina de proteção contra radiação e fagulhas de solda/esmerilhamento" name="epc" type="checkbox" value="E02"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E02</span>
+<span class="item-text">Biombo / cortina de proteção contra radiação e fagulhas de solda/esmerilhamento</span>
+</label>
+<label class="check-tile epc-tile" data-search="e03 sistema de guarda-corpo, rodapé e rede de proteção contra queda de pessoas e materiais (nr-18) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Sistema de guarda-corpo, rodapé e rede de proteção contra queda de pessoas e materiais (NR-18)" name="epc" type="checkbox" value="E03"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E03</span>
+<span class="item-text">Sistema de guarda-corpo, rodapé e rede de proteção contra queda de pessoas e materiais (NR-18)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e04 linha de vida provisória ou definitiva certificada / ponto de ancoragem (nr-35 / nbr 16325) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Linha de vida provisória ou definitiva certificada / ponto de ancoragem (NR-35 / NBR 16325)" name="epc" type="checkbox" value="E04"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E04</span>
+<span class="item-text">Linha de vida provisória ou definitiva certificada / ponto de ancoragem (NR-35 / NBR 16325)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e05 sistema de ventilação e exaustão forçada (espaço confinado e fumos de solda — nr-33 / nr-34) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Sistema de ventilação e exaustão forçada (espaço confinado e fumos de solda — NR-33 / NR-34)" name="epc" type="checkbox" value="E05"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E05</span>
+<span class="item-text">Sistema de ventilação e exaustão forçada (espaço confinado e fumos de solda — NR-33 / NR-34)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e06 detector multigás calibrado (o₂, lie, co, h₂s) com alarme sonoro/visual (nr-33) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Detector multigás calibrado (O₂, LIE, CO, H₂S) com alarme sonoro/visual (NR-33)" name="epc" type="checkbox" value="E06"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E06</span>
+<span class="item-text">Detector multigás calibrado (O₂, LIE, CO, H₂S) com alarme sonoro/visual (NR-33)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e07 tripé/pórtico de resgate com guincho, maca envelope e kit de primeiros socorros (nr-33 / nr-35) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Tripé/pórtico de resgate com guincho, maca envelope e kit de primeiros socorros (NR-33 / NR-35)" name="epc" type="checkbox" value="E07"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E07</span>
+<span class="item-text">Tripé/pórtico de resgate com guincho, maca envelope e kit de primeiros socorros (NR-33 / NR-35)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e08 extintores de incêndio compatíveis com a classe de fogo e manta antichama epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Extintores de incêndio compatíveis com a classe de fogo e manta antichama" name="epc" type="checkbox" value="E08"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E08</span>
+<span class="item-text">Extintores de incêndio compatíveis com a classe de fogo e manta antichama</span>
+</label>
+<label class="check-tile epc-tile" data-search="e09 kit de bloqueio e etiquetagem loto (cadeados, garras, bloqueadores e etiquetas) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Kit de bloqueio e etiquetagem LOTO (cadeados, garras, bloqueadores e etiquetas)" name="epc" type="checkbox" value="E09"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E09</span>
+<span class="item-text">Kit de bloqueio e etiquetagem LOTO (cadeados, garras, bloqueadores e etiquetas)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e10 aterramento elétrico temporário, quadro elétrico protegido e dispositivo dr (nr-10) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Aterramento elétrico temporário, quadro elétrico protegido e dispositivo DR (NR-10)" name="epc" type="checkbox" value="E10"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E10</span>
+<span class="item-text">Aterramento elétrico temporário, quadro elétrico protegido e dispositivo DR (NR-10)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e11 iluminação artificial adequada (extrabaixa tensão 12v/24v ou à prova de explosão em ec) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Iluminação artificial adequada (extrabaixa tensão 12V/24V ou à prova de explosão em EC)" name="epc" type="checkbox" value="E11"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E11</span>
+<span class="item-text">Iluminação artificial adequada (extrabaixa tensão 12V/24V ou à prova de explosão em EC)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e12 anteparos/barreira de proteção contra projeção de jato de água e malha anti-chicoteamento epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Anteparos/barreira de proteção contra projeção de jato de água e malha anti-chicoteamento" name="epc" type="checkbox" value="E12"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E12</span>
+<span class="item-text">Anteparos/barreira de proteção contra projeção de jato de água e malha anti-chicoteamento</span>
+</label>
+<label class="check-tile epc-tile" data-search="e13 cabo-guia não condutivo para condução de cargas içadas (nr-11) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Cabo-guia não condutivo para condução de cargas içadas (NR-11)" name="epc" type="checkbox" value="E13"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E13</span>
+<span class="item-text">Cabo-guia não condutivo para condução de cargas içadas (NR-11)</span>
+</label>
+<label class="check-tile epc-tile" data-search="e14 bacia de contenção e kit de mitigação ambiental para vazamentos epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Bacia de contenção e kit de mitigação ambiental para vazamentos" name="epc" type="checkbox" value="E14"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E14</span>
+<span class="item-text">Bacia de contenção e kit de mitigação ambiental para vazamentos</span>
+</label>
+<label class="check-tile epc-tile" data-search="e15 chuveiro de emergência e lava-olhos acessível na frente de serviço epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Chuveiro de emergência e lava-olhos acessível na frente de serviço" name="epc" type="checkbox" value="E15"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E15</span>
+<span class="item-text">Chuveiro de emergência e lava-olhos acessível na frente de serviço</span>
+</label>
+<label class="check-tile epc-tile" data-search="e16 rádio comunicador / alarme sonoro para vigia, sinaleiro e equipe epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Rádio comunicador / alarme sonoro para vigia, sinaleiro e equipe" name="epc" type="checkbox" value="E16"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E16</span>
+<span class="item-text">Rádio comunicador / alarme sonoro para vigia, sinaleiro e equipe</span>
+</label>
+<label class="check-tile epc-tile" data-search="e17 outro epc (especificar abaixo) epc — equipamentos de proteção coletiva e sistemas de segurança">
+<input data-label="Outro EPC (especificar abaixo)" name="epc" type="checkbox" value="E17"/>
+<span aria-hidden="true" class="x-mark"></span>
+<span class="item-code">E17</span>
+<span class="item-text">Outro EPC (especificar abaixo)</span>
+</label>
+</div>
+<div style="margin-top: 10px;">
+<label class="field-label" for="outrosEpc">Especificar item E17 (Outro EPC)</label>
+<input id="outrosEpc" name="outrosEpc" placeholder="Informe outro EPC utilizado na área" type="text"/>
+</div>
+</section>
+<!-- 7. EVIDÊNCIAS FOTOGRÁFICAS -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">7</span>Evidências Fotográficas da Área / Atividade</span>
+<span class="counter-pill" id="photoCount">0 fotos</span>
+</h2>
+<p class="hint" id="photoEmptyHint">Tire fotos em tempo real com a câmera do celular ou anexe imagens da galeria/arquivos (ex.: bloqueio LOTO, isolamento, frente de serviço).</p>
+<input accept="image/*" capture="environment" id="photoCameraInput" style="display:none;" type="file"/>
+<input accept="image/*" id="photoGalleryInput" multiple="" style="display:none;" type="file"/>
+<div class="photo-actions">
+<button class="btn-photo camera" id="btnTakePhoto" type="button">📷 Tirar Foto Agora</button>
+<button class="btn-photo" id="btnPickPhoto" type="button">🖼️ Anexar do Celular</button>
+</div>
+<div class="photo-grid" id="photoGrid"></div>
+</section>
+<!-- 8. EXECUTANTES AUTORIZADOS -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">8</span>Executantes Autorizados</span>
+</h2>
+<p class="hint">Preencha nome completo e matrícula/função de cada colaborador autorizado e orientado.</p>
+<div id="execContainer">
+<div class="exec-row" data-exec-row="1">
+<div class="exec-head">
+<span>Executante Autorizado 1</span>
+</div>
+<div class="grid-2">
+<div>
+<label class="field-label" for="exec_nome_1">Nome completo</label>
+<input id="exec_nome_1" name="exec_nome_1" placeholder="Nome do colaborador" type="text"/>
+</div>
+<div>
+<label class="field-label" for="exec_mat_1">Matrícula / Função</label>
+<input id="exec_mat_1" name="exec_mat_1" placeholder="Ex.: 12345 — Caldeireiro / Hidrojato" type="text"/>
+</div>
+</div>
+<div class="sig-pad-wrap">
+<canvas class="sig-canvas" id="execCanvas_1"></canvas>
+<div class="sig-actions">
+<span>Assine com o dedo (ou assine após imprimir)</span>
+<button class="sig-clear" data-clear-canvas="execCanvas_1" type="button">Limpar</button>
+</div>
+</div>
+</div>
+</div>
+<button class="btn-secondary" id="addExecBtn" type="button">+ Adicionar mais um executante</button>
+</section>
+<!-- 9. RESPONSÁVEL PELO PREENCHIMENTO -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">9</span>Responsável pelo Preenchimento</span>
+</h2>
+<div class="grid-2">
+<div>
+<label class="field-label" for="respNome">Nome completo *</label>
+<input id="respNome" name="respNome" placeholder="Quem preencheu esta APR" type="text"/>
+</div>
+<div>
+<label class="field-label" for="respMatricula">Matrícula / Função</label>
+<input id="respMatricula" name="respMatricula" placeholder="Ex.: 12345 — TST / Líder" type="text"/>
+</div>
+</div>
+<div class="sig-pad-wrap">
+<canvas class="sig-canvas" id="respSigCanvas"></canvas>
+<div class="sig-actions">
+<span>Assinatura do responsável pelo preenchimento</span>
+<button class="sig-clear" data-clear-canvas="respSigCanvas" type="button">Limpar</button>
+</div>
+</div>
+</section>
+<!-- 10. VALIDAÇÃO DO SUPERIOR IMEDIATO OU SEGURANÇA DO TRABALHO -->
+<section class="card">
+<h2 class="card-title">
+<span class="title-left"><span class="step-num">10</span>Validação — Superior Imediato / Segurança do Trabalho</span>
+</h2>
+<p class="hint">Campo destinado à conferência e liberação da atividade pelo Superior Imediato ou Técnico/Engenheiro de Segurança do Trabalho.</p>
+<div class="grid-2">
+<div>
+<label class="field-label" for="validadorNome">Nome completo (Superior Imediato ou SST)</label>
+<input id="validadorNome" name="validadorNome" placeholder="Nome do validador" type="text"/>
+</div>
+<div>
+<label class="field-label" for="validadorCargo">Cargo / Matrícula / Registro</label>
+<input id="validadorCargo" name="validadorCargo" placeholder="Ex.: Supervisor / Técnico de Segurança do Trabalho" type="text"/>
+</div>
+</div>
+<div class="sig-pad-wrap">
+<canvas class="sig-canvas" id="validadorSigCanvas"></canvas>
+<div class="sig-actions">
+<span>Assinatura do Superior Imediato ou Segurança do Trabalho</span>
+<button class="sig-clear" data-clear-canvas="validadorSigCanvas" type="button">Limpar</button>
+</div>
+</div>
+</section>
+</main>
+<footer class="bottom-bar">
+<div class="bottom-inner">
+<button class="btn-main btn-wpp" id="wppBtn" type="button">WhatsApp</button>
+<button class="btn-main btn-pdf" id="pdfBtn" type="button">Gerar PDF</button>
+<button class="btn-main btn-reset" id="resetBtn" type="button">Limpar</button>
+</div>
+</footer>
+<script>
+(function () {
+  try {
+    var dataEl = document.getElementById("data");
+    var horaEl = document.getElementById("hora");
+    if (dataEl && !dataEl.value) {
+      var d = new Date();
+      var local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      dataEl.value = local.toISOString().slice(0, 10);
+    }
+    if (horaEl && !horaEl.value) {
+      horaEl.value = new Date().toTimeString().slice(0, 5);
+    }
+
+    function updateCounters() {
+      var r = document.querySelectorAll('input[name="risk"]:checked').length;
+      var c = document.querySelectorAll('input[name="ctrl"]:checked').length;
+      var e = document.querySelectorAll('input[name="epi"]:checked').length;
+      var p = document.querySelectorAll('input[name="epc"]:checked').length;
+      document.getElementById("riskCount").textContent = r + " / 91";
+      document.getElementById("ctrlCount").textContent = c + " / 28";
+      document.getElementById("epiCount").textContent = e + " / 32";
+      document.getElementById("epcCount").textContent = p + " / 17";
+      document.getElementById("totalBadge").textContent = (r + c + e + p) + " marcados";
+
+      var hasNo = document.querySelectorAll('input[data-yn]:checked[value="NÃO"]').length > 0;
+      document.getElementById("stopBanner").classList.toggle("show", hasNo);
+    }
+
+    document.addEventListener("change", updateCounters);
+    updateCounters();
+
+    function bindFilter(inputId, btnId, selector) {
+      var inp = document.getElementById(inputId);
+      var btn = document.getElementById(btnId);
+      var onlySel = false;
+      function apply() {
+        var q = (inp.value || "").trim().toLowerCase();
+        var tiles = document.querySelectorAll(selector);
+        for (var i = 0; i < tiles.length; i++) {
+          var t = tiles[i];
+          var cb = t.querySelector('input[type="checkbox"]');
+          var hay = t.getAttribute("data-search") || "";
+          var show = (!onlySel || (cb && cb.checked)) && (!q || hay.indexOf(q) !== -1);
+          t.classList.toggle("hidden-filter", !show);
+        }
+      }
+      inp.addEventListener("input", apply);
+      btn.addEventListener("click", function () {
+        onlySel = !onlySel;
+        btn.classList.toggle("active", onlySel);
+        apply();
+      });
+    }
+
+    bindFilter("riskSearch", "riskOnlySelected", ".risk-tile");
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest && ev.target.closest(".na-group-btn");
+      if (!btn) return;
+      var groupId = btn.getAttribute("data-target-group");
+      var groupEl = document.getElementById(groupId);
+      if (!groupEl) return;
+      var becomingNa = !groupEl.classList.contains("is-na");
+      if (becomingNa) {
+        var checkedInside = groupEl.querySelectorAll('input[type="checkbox"]:checked');
+        if (checkedInside.length > 0) {
+          if (!confirm("Este grupo possui " + checkedInside.length + " item(ns) marcado(s). Deseja desmarcá-los e definir todo o grupo como N/A?")) {
+            return;
+          }
+          for (var k = 0; k < checkedInside.length; k++) {
+            checkedInside[k].checked = false;
+          }
+        }
+      }
+      groupEl.classList.toggle("is-na", becomingNa);
+      btn.textContent = becomingNa ? "[X] N/A (Minimizado)" : "[ ] N/A";
+      updateCounters();
+    });
+    bindFilter("ctrlSearch", "ctrlOnlySelected", ".ctrl-tile");
+    bindFilter("epiSearch", "epiOnlySelected", ".epi-tile");
+    bindFilter("epcSearch", "epcOnlySelected", ".epc-tile");
+
+    function initCanvas(canvas) {
+      if (!canvas || canvas.dataset.ready) return;
+      canvas.dataset.ready = "1";
+      var rect = canvas.getBoundingClientRect();
+      var w = rect.width || 300;
+      var h = rect.height || 92;
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a";
+      var drawing = false;
+      function pos(ev) {
+        var r = canvas.getBoundingClientRect();
+        var pt = ev.touches ? ev.touches[0] : ev;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      }
+      canvas.addEventListener("pointerdown", function (ev) {
+        drawing = true;
+        var p = pos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener("pointermove", function (ev) {
+        if (!drawing) return;
+        var p = pos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      window.addEventListener("pointerup", function () { drawing = false; });
+    }
+
+    var allCanvases = document.querySelectorAll("canvas.sig-canvas");
+    for (var i = 0; i < allCanvases.length; i++) initCanvas(allCanvases[i]);
+
+    document.addEventListener("click", function (ev) {
+      var clr = ev.target.getAttribute && ev.target.getAttribute("data-clear-canvas");
+      if (clr) {
+        var cv = document.getElementById(clr);
+        if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+      }
+    });
+
+    var execCount = 1;
+    document.getElementById("addExecBtn").addEventListener("click", function () {
+      execCount += 1;
+      var wrap = document.createElement("div");
+      wrap.className = "exec-row";
+      wrap.innerHTML =
+        '<div class="exec-head" style="display:flex;justify-content:space-between;align-items:center;"><span>Executante Autorizado ' + execCount + '</span><button type="button" class="sig-clear remove-exec-btn">Remover</button></div>' +
+        '<div class="grid-2">' +
+        '<div><label class="field-label">Nome completo</label><input type="text" name="exec_nome_' + execCount + '" placeholder="Nome do colaborador"></div>' +
+        '<div><label class="field-label">Matrícula / Função</label><input type="text" name="exec_mat_' + execCount + '" placeholder="Ex.: 12345 — Caldeireiro / Hidrojato"></div>' +
+        '</div>' +
+        '<div class="sig-pad-wrap"><canvas class="sig-canvas" id="execCanvas_' + execCount + '"></canvas>' +
+        '<div class="sig-actions"><span>Assine com o dedo (ou assine após imprimir)</span>' +
+        '<button type="button" class="sig-clear" data-clear-canvas="execCanvas_' + execCount + '">Limpar</button></div></div>';
+      document.getElementById("execContainer").appendChild(wrap);
+      initCanvas(wrap.querySelector("canvas"));
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (ev.target.classList && ev.target.classList.contains("remove-exec-btn")) {
+        var row = ev.target.closest(".exec-row");
+        if (row) row.remove();
+      }
+    });
+
+
+    var photoGrid = document.getElementById("photoGrid");
+    var photoCountBadge = document.getElementById("photoCount");
+    var camInput = document.getElementById("photoCameraInput");
+    var galInput = document.getElementById("photoGalleryInput");
+
+    function updatePhotoCount() {
+      var n = photoGrid.querySelectorAll(".photo-card").length;
+      photoCountBadge.textContent = n + (n === 1 ? " foto" : " fotos");
+    }
+
+    function addPhotoFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 1280;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          var cv = document.createElement("canvas");
+          cv.width = w;
+          cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          var dataUrl = cv.toDataURL("image/jpeg", 0.82);
+
+          var card = document.createElement("div");
+          card.className = "photo-card";
+          card.innerHTML =
+            '<img src="' + dataUrl + '" alt="Evidência APR">' +
+            '<input type="text" placeholder="Legenda da foto (opcional)">' +
+            '<div class="photo-meta"><span>' + (file.name ? file.name.slice(0, 18) : "Foto") + '</span>' +
+            '<button type="button" class="sig-clear photo-remove-btn">Remover</button></div>';
+          photoGrid.appendChild(card);
+          updatePhotoCount();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("btnTakePhoto").addEventListener("click", function () {
+      camInput.value = "";
+      camInput.click();
+    });
+
+    document.getElementById("btnPickPhoto").addEventListener("click", function () {
+      galInput.value = "";
+      galInput.click();
+    });
+
+    camInput.addEventListener("change", function () {
+      if (camInput.files && camInput.files[0]) addPhotoFile(camInput.files[0]);
+    });
+
+    galInput.addEventListener("change", function () {
+      if (!galInput.files) return;
+      for (var i = 0; i < galInput.files.length; i++) {
+        addPhotoFile(galInput.files[i]);
+      }
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (ev.target.classList && ev.target.classList.contains("photo-remove-btn")) {
+        var card = ev.target.closest(".photo-card");
+        if (card) {
+          card.remove();
+          updatePhotoCount();
+        }
+      }
+    });
+
+    function preparePrintOnlyChecked() {
+      var tiles = document.querySelectorAll(".check-tile");
+      for (var i = 0; i < tiles.length; i++) {
+        var cb = tiles[i].querySelector('input[type="checkbox"]');
+        if (!cb || !cb.checked) {
+          tiles[i].classList.add("print-hide-empty");
+        } else {
+          tiles[i].classList.remove("print-hide-empty");
+        }
+      }
+      var lists = document.querySelectorAll(".check-list");
+      for (var j = 0; j < lists.length; j++) {
+        var list = lists[j];
+        var hasChecked = list.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+        if (!hasChecked) {
+          list.classList.add("print-hide-empty");
+          var prev = list.previousElementSibling;
+          if (prev && prev.classList.contains("group-label")) {
+            prev.classList.add("print-hide-empty");
+          }
+        } else {
+          list.classList.remove("print-hide-empty");
+          var prevEl = list.previousElementSibling;
+          if (prevEl && prevEl.classList.contains("group-label")) {
+            prevEl.classList.remove("print-hide-empty");
+          }
+        }
+      }
+      var riskGroups = document.querySelectorAll(".risk-group");
+      for (var g = 0; g < riskGroups.length; g++) {
+        var rg = riskGroups[g];
+        var anyChecked = rg.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+        if (!anyChecked) {
+          rg.classList.add("print-hide-empty");
+        } else {
+          rg.classList.remove("print-hide-empty");
+        }
+      }
+    }
+
+    function cleanupPrintOnlyChecked() {
+      var hidden = document.querySelectorAll(".print-hide-empty");
+      for (var i = 0; i < hidden.length; i++) {
+        hidden[i].classList.remove("print-hide-empty");
+      }
+    }
+
+    window.addEventListener("beforeprint", preparePrintOnlyChecked);
+    window.addEventListener("afterprint", cleanupPrintOnlyChecked);
+
+    document.getElementById("pdfBtn").addEventListener("click", function () {
+      preparePrintOnlyChecked();
+      window.print();
+    });
+
+    document.getElementById("wppBtn").addEventListener("click", function () {
+      function val(id) { var el = document.getElementById(id); return el && el.value ? el.value : "-"; }
+      function listChecked(name) {
+        var arr = [];
+        var els = document.querySelectorAll('input[name="' + name + '"]:checked');
+        for (var i = 0; i < els.length; i++) {
+          arr.push(els[i].value + " - " + (els[i].getAttribute("data-label") || ""));
+        }
+        return arr.length ? arr.join("; ") : "Nenhum marcado";
+      }
+      var lines = [
+        "*APR CALMONTEC — AVALIAÇÃO PRELIMINAR DE RISCO*",
+        "Data: " + val("data") + " " + val("hora"),
+        "Área: " + val("area") + " | Local: " + val("local"),
+        "Equipe: " + val("equipe"),
+        "Tarefa: " + val("tarefa"),
+        "Superior que passou a tarefa: " + val("superiorTarefa"),
+        "Responsável da Equipe: " + val("respEquipe"),
+        "Fontes geradoras/Riscos: " + listChecked("risk"),
+        "Medidas de controle: " + listChecked("ctrl") + (val("controleTexto") !== "-" ? " | " + val("controleTexto") : ""),
+        "EPI (NR-06): " + listChecked("epi"),
+        "EPC: " + listChecked("epc"),
+        "Evidências fotográficas anexadas: " + photoGrid.querySelectorAll(".photo-card").length,
+        "Preenchido por: " + val("respNome"),
+        "Validado por (Superior/SST): " + val("validadorNome") + (val("validadorCargo") !== "-" ? " (" + val("validadorCargo") + ")" : "")
+      ];
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      if (confirm("Limpar todos os campos para iniciar uma nova APR?")) location.reload();
+    });
+  } catch (err) {}
+})();
+</script>
+</body>
+</html>
